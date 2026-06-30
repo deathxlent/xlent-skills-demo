@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的时间轴</title>
+    <link title="timeline-styles" rel="stylesheet" href="https://cdn.knightlab.com/libs/timeline3/latest/css/timeline.css">
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 0; background: #f5f5f5; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        .timeline-header {
+            background: #1a1a2e;
+            color: #eaeaea;
+            padding: 24px 32px;
+            text-align: center;
+        }
+        .timeline-header h1 {
+            margin: 0;
+            font-size: 28px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+        .timeline-header p {
+            margin: 6px 0 0;
+            font-size: 14px;
+            color: #999;
+        }
+        #timeline-embed { width: 100%; height: 700px; }
+    </style>
+</head>
+<body>
+    <div class="timeline-header">
+        <h1>我的时间轴</h1>
+        <p>基于文件内容生成的交互式时间线</p>
+    </div>
+    <div id='timeline-embed'></div>
+
+    <script src="https://cdn.knightlab.com/libs/timeline3/latest/js/timeline.js"></script>
+    <script type="text/javascript">
+        var timeline_json = {
+  "title": {
+    "text": {
+      "headline": "我的时间轴",
+      "text": "基于文件内容生成的交互式时间线"
+    }
+  },
+  "events": [
+    {
+      "start_date": {
+        "year": 1889
+      },
+      "text": {
+        "headline": "任天堂创立",
+        "text": "任天堂（Nintendo）创立，最初以生产花札（日本纸牌）为业。"
+      }
+    },
+    {
+      "start_date": {
+        "year": 1947
+      },
+      "text": {
+        "headline": "任天堂正式成立",
+        "text": "任天堂作为公司正式成立。"
+      }
+    },
+    {
+      "start_date": {
+        "year": 1972,
+        "month": 9,
+        "day": 1
+      },
+      "text": {
+        "headline": "Magnavox Odyssey 发布",
+        "text": "Sanders Associates / Magnavox 推出第一台家用游戏主机 Magnavox Odyssey。"
+      }
+    },
+    {
+      "start_date": {
+        "year": 1976,
+        "month": 11,
+        "day": 1
+      },
+      "text": {
+        "headline": "Fairchild Channel F 发布",
+        "text": "Fairchild Semiconductor 推出 Fairchild Channel F。"
+      }
+    },
+    {
+      "start_date": {
+        "year": 1977
+      },
+      "text": {
+        "headline": "任天堂进入家用游戏机市场",
+        "text": "任天堂正式进入家用游戏机市场。"
+      }
+    },
+    {
+      "start_date": {
+        "year": 1977,
+        "month": 9,
+        "day": 11
+      },
+      "text": {
+        "headline": "Atari 2600 发布",
+        "text": "Atari 推出 Atari 2600 (VCS)，开创家用游戏机黄金时代。"
+      }
+    },
+    {
+      "start_date": {
+        "year": 1979,
+        "month": 12,
+        "day": 3
+      },
+      "text": {
+        "headline": "Mattel Intellivision 发布",
+        "text": "Mattel Electronics 推出 Mattel Intellivision。"
+      }
+    },
+    {
+      "start_date": {
+        "year": 1982,
+        "month": 11,
+        "day": 1
+      },
+      "text": {
+        "headline": "Atari 5200 / GCE Vectrex 发布",
+        "text": "Atari 5200 SuperSystem 和 GCE Vectrex 同时发布。"
+      }
+    },
+    {
+      "start_date": {
+        "year": 1983,
+        "month": 7,
+        "day": 15
+      },
+      "text": {
+        "headline": "任天堂 FC（红白机）发布",
+        "text": "任天堂推出家用游戏机 FC（Family Computer / NES），引起巨大轰动。"
+      }
+    },
+    {
+      "start_date": {
+        "year": 1985
+      },
+      "text": {
+        "headline": "《超级马力欧兄弟》发布",
+        "text": "任天堂推出 FC 游戏《超级马力欧兄弟》，取得优秀商业成果。"
+      }
+    },
+    {
+      "start_date": {
+        "year": 1985,
+        "month": 10,
+        "day": 20
+      },
+      "text": {
+        "headline": "Sega Master System 发布",
+        "text": "Sega 推出 Sega Master System。"
+      }
+    },
+    {
+      "start_date": {
+        "year": 1986,
+        "month": 5,
+        "day": 1
+      },
+      "text": {
+        "headline": "Atari 7800 发布",
+        "text": "General Computer Corporation / Atari 推出 Atari 7800 ProSystem。"
+      }
+    },
+    {
+      "start_date": {
+        "year": 1987,
+        "month": 10,
+        "day": 30
+      },
+      "text": {
+        "headline": "NEC PC Engine / TurboGrafx-16 发布",
+        "text": "Hudson Soft / NEC 推出 PC Engine（北美名 TurboGrafx-16）。"
+      }
+    },
+    {
+      "start_date": {
+        "year": 1988,
+        "month": 10,
+        "day": 29
+      },
+      "text": {
+        "headline": "Sega Mega Drive / Genesis 发布",
+        "text": "Sega 推出 Sega Genesis（Mega Drive）。"
+      }
+    },
+    {
+      "start_date": {
+        "year": 1989,
+        "month": 4,
+        "day": 21
+      },
+      "text": {
+        "headline": "Nintendo Game Boy 发布",
+        "text": "任天堂推出掌上游戏机 Game Boy。"
+      }
+    },
+    {
+      "start_date": {
+        "year": 1990,
+        "month": 4,
+        "day": 26
+      },
+      "text": {
+        "headline": "SNK Neo Geo AES 发布",
+        "text": "SNK Corporation 推出 Neo Geo AES。"
+      }
+    },
+    {
+      "start_date": {
+        "year": 1990,
+        "month": 11,
+        "day": 21
+      },
+      "text": {
+        "headline": "Super Nintendo (SNES) 发布",
+        "text": "任天堂推出 Super Nintendo Entertainment System。"
+      }
+    },
+    {
+      "start_date": {
+        "year": 1993,
+        "month": 10,
+        "day": 4
+      },
+      "text": {
+        "headline": "Panasonic 3DO 发布",
+        "text": "The 3DO Company 推出 Panasonic 3DO Interactive Multiplayer。"
+      }
+    },
+    {
+      "start_date": {
+        "year": 1993,
+        "month": 11,
+        "day": 23
+      },
+      "text": {
+        "headline": "Atari Jaguar 发布",
+        "text": "Atari Corporation 推出 Atari Jaguar。"
+      }
+    },
+    {
+      "start_date": {
+        "year": 1994
+      },
+      "text": {
+        "headline": "Capcom CPS Changer 发布",
+        "text": "Capcom 推出 CPS Changer。"
+      }
+    },
+    {
+      "start_date": {
+        "year": 1994,
+        "month": 11,
+        "day": 21
+      },
+      "text": {
+        "headline": "Sega 32X 发布",
+        "text": "Sega 推出 32X 扩展模块。"
+      }
+    },
+    {
+      "start_date": {
+        "year": 1994,
+        "month": 11,
+        "day": 22
+      },
+      "text": {
+        "headline": "Sega Saturn 发布",
+        "text": "Sega 推出 Saturn。"
+      }
+    },
+    {
+      "start_date": {
+        "year": 1994,
+        "month": 12,
+        "day": 3
+      },
+      "text": {
+        "headline": "Sony PlayStation 发布",
+        "text": "Sony Computer Entertainment 推出初代 PlayStation（PS1）。"
+      }
+    },
+    {
+      "start_date": {
+        "year": 2000,
+        "month": 3,
+        "day": 4
+      },
+      "text": {
+        "headline": "PlayStation 2 发布",
+        "text": "Sony 推出 PlayStation 2，成为史上最畅销游戏主机之一。"
+      }
+    },
+    {
+      "start_date": {
+        "year": 2001,
+        "month": 9,
+        "day": 14
+      },
+      "text": {
+        "headline": "Nintendo GameCube 发布",
+        "text": "任天堂推出 GameCube。"
+      }
+    },
+    {
+      "start_date": {
+        "year": 2001,
+        "month": 11,
+        "day": 15
+      },
+      "text": {
+        "headline": "Microsoft Xbox 发布",
+        "text": "微软推出第一代 Xbox，正式进入游戏主机市场。"
+      }
+    },
+    {
+      "start_date": {
+        "year": 2003,
+        "month": 3,
+        "day": 21
+      },
+      "text": {
+        "headline": "WarioWare 首作发布（GBA）",
+        "text": "記念すべきデビュー作!! 『メイド イン ワリオ』在 Game Boy Advance 平台发售。"
+      }
+    },
+    {
+      "start_date": {
+        "year": 2003,
+        "month": 10,
+        "day": 17
+      },
+      "text": {
+        "headline": "WarioWare 多人数模式（GC）",
+        "text": "多人数モードが追加された!! 『マルチメイド イン ワリオ』在 Nintendo GameCube 发售。"
+      }
+    },
+    {
+      "start_date": {
+        "year": 2004,
+        "month": 10,
+        "day": 14
+      },
+      "text": {
+        "headline": "WarioWare: Twisted! 发布（GBA）",
+        "text": "ゲーム機を回転させて操作できる!! 『まわるメイドインワリオ』在 Game Boy Advance 发售。"
+      }
+    },
+    {
+      "start_date": {
+        "year": 2004,
+        "month": 12,
+        "day": 2
+      },
+      "text": {
+        "headline": "Nintendo DS + WarioWare: Touched! 发布",
+        "text": "タッチスクリーンとマイクで遊べる!! 『さわるメイドインワリオ』在 ニンテンドーDS 发售。"
+      }
+    },
+    {
+      "start_date": {
+        "year": 2004,
+        "month": 12,
+        "day": 12
+      },
+      "text": {
+        "headline": "Sony PSP 发布",
+        "text": "Sony 推出 PlayStation Portable。"
+      }
+    },
+    {
+      "start_date": {
+        "year": 2005,
+        "month": 11,
+        "day": 22
+      },
+      "text": {
+        "headline": "Xbox 360 发布",
+        "text": "微软推出 Xbox 360。"
+      }
+    },
+    {
+      "start_date": {
+        "year": 2006,
+        "month": 11,
+        "day": 11
+      },
+      "text": {
+        "headline": "PlayStation 3 发布",
+        "text": "Sony 推出 PlayStation 3。"
+      }
+    },
+    {
+      "start_date": {
+        "year": 2006,
+        "month": 11,
+        "day": 19
+      },
+      "text": {
+        "headline": "Nintendo Wii 发布",
+        "text": "任天堂推出 Wii。"
+      }
+    },
+    {
+      "start_date": {
+        "year": 2006,
+        "month": 12,
+        "day": 2
+      },
+      "text": {
+        "headline": "WarioWare: Smooth Moves 发布（Wii）",
+        "text": "Wiiリモコンを使って体を動かす!! 『オドロキワリオ』在 Wii 发售。"
+      }
+    },
+    {
+      "start_date": {
+        "year": 2008,
+        "month": 12,
+        "day": 24
+      },
+      "text": {
+        "headline": "WarioWare DSi 发布",
+        "text": "カメラを使ってエンジョイ!! 『ウキウキワリオ』在 ニンテンドーDSiウェア 配信開始。"
+      }
+    },
+    {
+      "start_date": {
+        "year": 2009,
+        "month": 4,
+        "day": 29
+      },
+      "text": {
+        "headline": "WarioWare: DIY 发布（DS / WiiWare）",
+        "text": "自作ゲームや用意されたゲームを満喫!! 5秒のオリジナルプチゲームが作れる!! 『メイドイン俺』在 DS / Wiiウェア 发布。"
+      }
+    },
+    {
+      "start_date": {
+        "year": 2012,
+        "month": 11,
+        "day": 18
+      },
+      "text": {
+        "headline": "Nintendo Wii U 发布",
+        "text": "任天堂推出 Wii U。"
+      }
+    },
+    {
+      "start_date": {
+        "year": 2013,
+        "month": 3,
+        "day": 28
+      },
+      "text": {
+        "headline": "Game & Wario 发布（Wii U）",
+        "text": "Wii U GamePadでいろいろアクション!! 『Game & ワリオ』在 Wii U 发售。"
+      }
+    },
+    {
+      "start_date": {
+        "year": 2013,
+        "month": 11,
+        "day": 15
+      },
+      "text": {
+        "headline": "PlayStation 4 / Xbox One 发布",
+        "text": "Sony 推出 PlayStation 4，微软推出 Xbox One。"
+      }
+    },
+    {
+      "start_date": {
+        "year": 2017,
+        "month": 3,
+        "day": 3
+      },
+      "text": {
+        "headline": "Nintendo Switch 发布",
+        "text": "任天堂推出 Nintendo Switch，开创家用/掌机一体化新形态。"
+      }
+    },
+    {
+      "start_date": {
+        "year": 2018,
+        "month": 8,
+        "day": 2
+      },
+      "text": {
+        "headline": "WarioWare Gold 发布（3DS）",
+        "text": "プチゲームがシリーズ最多の300種!! 『メイド イン ワリオ ゴージャス』在 ニンテンドー3DS 发售。"
+      }
+    },
+    {
+      "start_date": {
+        "year": 2021,
+        "month": 9,
+        "day": 10
+      },
+      "text": {
+        "headline": "WarioWare: Get It Together! 发布",
+        "text": "カンパニー社員たちを操作して遊ぶ!! 『おすそわける メイド イン ワリオ』在 Nintendo Switch 发售。"
+      }
+    },
+    {
+      "start_date": {
+        "year": 2023
+      },
+      "text": {
+        "headline": "任天堂获亚裔名人堂年度企业奖",
+        "text": "任天堂获颁亚裔名人堂（Asian Hall of Fame）首个年度企业奖杯。"
+      }
+    },
+    {
+      "start_date": {
+        "year": 2023,
+        "month": 11,
+        "day": 3
+      },
+      "text": {
+        "headline": "WarioWare: Move It! 发布",
+        "text": "瞬間×体感アクション!! 在 Nintendo Switch 发售。"
+      }
+    },
+    {
+      "start_date": {
+        "year": 2025,
+        "month": 6,
+        "day": 5
+      },
+      "text": {
+        "headline": "Nintendo Switch 2 全球发售",
+        "text": "Switch 2 正式开启全球发售。"
+      }
+    },
+    {
+      "start_date": {
+        "year": 2026,
+        "month": 3,
+        "day": 19
+      },
+      "text": {
+        "headline": "Switch 非法改装案移送检方",
+        "text": "日本京都府警方宣布 4 名男性因涉嫌非法改装并销售 Nintendo Switch，违反商标法，被依法移送检方处理。"
+      }
+    },
+    {
+      "start_date": {
+        "year": 2026,
+        "month": 5,
+        "day": 11
+      },
+      "text": {
+        "headline": "任天堂股价下跌10%",
+        "text": "任天堂公司在东京股市股价下跌10%。"
+      }
+    },
+    {
+      "start_date": {
+        "year": 2026,
+        "month": 6,
+        "day": 8
+      },
+      "text": {
+        "headline": "法国罚款任天堂3500万欧元",
+        "text": "因 Switch 1 摇杆漂移问题，任天堂被法国消费者保护组织罚款 3500 万欧元。"
+      }
+    },
+    {
+      "start_date": {
+        "year": 2026,
+        "month": 6,
+        "day": 25
+      },
+      "text": {
+        "headline": "任天堂技术大楼建设延期",
+        "text": "任天堂技术开发大楼建设再次延期，预计 2029 年 3 月竣工。"
+      }
+    }
+  ]
+};
+        window.timeline = new TL.Timeline('timeline-embed', timeline_json, {
+            language: 'zh',
+            start_at_end: false,
+            timenav_height: 200
+        });
+    </script>
+</body>
+</html>

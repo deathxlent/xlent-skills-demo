@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的拍照轨迹</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        body { margin: 0; padding: 0; }
+        #mapContainer { width: 100vw; height: 100vh; }
+        .info-window-content { max-width: 300px; font-family: sans-serif; }
+        .info-window-content img { max-width: 100%; max-height: 150px; }
+        .info-window-content video { max-width: 100%; max-height: 150px; }
+        .cluster-badge { background: #ff6b6b; color: white; border-radius: 50%; padding: 2px 8px; font-size: 12px; display: inline-block; }
+        .leaflet-popup-content-wrapper { border-radius: 8px; }
+        .trail-controls { position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); z-index: 1000; display: flex; align-items: center; gap: 12px; background: rgba(0,0,0,0.75); backdrop-filter: blur(8px); padding: 10px 20px; border-radius: 30px; color: #fff; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        .trail-controls button { background: none; border: 2px solid rgba(255,255,255,0.8); color: #fff; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+        .trail-controls button:hover { background: rgba(255,255,255,0.2); border-color: #fff; }
+        .trail-progress { flex: 1; min-width: 120px; max-width: 260px; height: 4px; background: rgba(255,255,255,0.2); border-radius: 2px; overflow: hidden; }
+        .trail-progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #3366FF, #00ccff); border-radius: 2px; }
+        .trail-point-label { font-size: 13px; white-space: nowrap; min-width: 40px; text-align: center; }
+        .trail-speed-btn { font-size: 11px; width: auto; padding: 0 8px; border-radius: 14px; height: 28px; border-width: 1px; }
+    </style>
+</head>
+<body>
+    <div id="mapContainer"></div>
+
+    <div class="trail-controls" id="trailControls" style="display: none;">
+        <button id="playBtn" title="Play/Pause">&#9654;</button>
+        <div class="trail-progress"><div class="trail-progress-bar" id="progressBar"></div></div>
+        <span class="trail-point-label" id="pointLabel">0/0</span>
+        <button class="trail-speed-btn" id="speedBtn" title="Speed">1x</button>
+    </div>
+
+    <script type="text/javascript">
+        var map = L.map('mapContainer', {
+            center: [39.90923, 116.397428],
+            zoom: 10
+        });
+
+        L.tileLayer('https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}', {
+            attribution: '&copy; <a href="https://www.amap.com">高德地图</a>',
+            subdomains: '1234',
+            maxZoom: 18
+        }).addTo(map);
+
+        var points = [
+  {
+    "filename": "3个点位",
+    "latitude": 40.01300565740741,
+    "longitude": 116.38384563888889,
+    "time": "2025-03-28 01:00:08",
+    "sourceUrl": "file:///D:/video/demo/pic/IMG_20250328_090007915.jpg",
+    "description": "3个相关点位",
+    "clusterSize": 3,
+    "items": [
+      {
+        "filename": "IMG_20250328_090007915.jpg",
+        "latitude": 40.011704,
+        "longitude": 116.38781197222222,
+        "time": "2025-03-28 01:00:08",
+        "imageUrl": "file:///D:/video/demo/pic/IMG_20250328_090007915.jpg",
+        "sourceUrl": "file:///D:/video/demo/pic/IMG_20250328_090007915.jpg",
+        "description": "图片文件 - 4.60 MB"
+      },
+      {
+        "filename": "IMG_20250328_094002619.jpg",
+        "latitude": 40.013567,
+        "longitude": 116.38326497222222,
+        "time": "2025-03-28 01:40:03",
+        "imageUrl": "file:///D:/video/demo/pic/IMG_20250328_094002619.jpg",
+        "sourceUrl": "file:///D:/video/demo/pic/IMG_20250328_094002619.jpg",
+        "description": "图片文件 - 6.32 MB"
+      },
+      {
+        "filename": "IMG_20250616_100528117.jpg",
+        "latitude": 40.013745972222225,
+        "longitude": 116.38045997222221,
+        "time": "2025-06-16 02:05:28",
+        "imageUrl": "file:///D:/video/demo/pic/IMG_20250616_100528117.jpg",
+        "sourceUrl": "file:///D:/video/demo/pic/IMG_20250616_100528117.jpg",
+        "description": "图片文件 - 3.50 MB"
+      }
+    ]
+  },
+  {
+    "filename": "IMG_20250408_094344396_HDR.jpg",
+    "latitude": 39.995553,
+    "longitude": 116.20511297222222,
+    "time": "2025-04-08 01:43:45",
+    "imageUrl": "file:///D:/video/demo/pic/IMG_20250408_094344396_HDR.jpg",
+    "sourceUrl": "file:///D:/video/demo/pic/IMG_20250408_094344396_HDR.jpg",
+    "description": "图片文件 - 4.14 MB"
+  },
+  {
+    "filename": "IMG_20250411_093833464.jpg",
+    "latitude": 40.024414,
+    "longitude": 116.3871,
+    "time": "2025-04-11 01:38:34",
+    "imageUrl": "file:///D:/video/demo/pic/IMG_20250411_093833464.jpg",
+    "sourceUrl": "file:///D:/video/demo/pic/IMG_20250411_093833464.jpg",
+    "description": "图片文件 - 4.40 MB"
+  },
+  {
+    "filename": "EDIT_20250511_194113.jpg",
+    "latitude": 39.97773,
+    "longitude": 116.393246,
+    "time": "2025-05-11 08:49:15",
+    "imageUrl": "file:///D:/video/demo/pic/EDIT_20250511_194113.jpg",
+    "sourceUrl": "file:///D:/video/demo/pic/EDIT_20250511_194113.jpg",
+    "description": "图片文件 - 758.85 KB"
+  },
+  {
+    "filename": "IMG_20250624_123911967.jpg",
+    "latitude": 39.973894972222226,
+    "longitude": 116.39882697222222,
+    "time": "2025-06-24 04:39:12",
+    "imageUrl": "file:///D:/video/demo/pic/IMG_20250624_123911967.jpg",
+    "sourceUrl": "file:///D:/video/demo/pic/IMG_20250624_123911967.jpg",
+    "description": "图片文件 - 5.40 MB"
+  },
+  {
+    "filename": "2个点位",
+    "latitude": 39.982928972222226,
+    "longitude": 116.396428,
+    "time": "2025-08-07 01:01:35",
+    "sourceUrl": "file:///D:/video/demo/pic/IMG_20250807_090135470.jpg",
+    "description": "2个相关点位",
+    "clusterSize": 2,
+    "items": [
+      {
+        "filename": "IMG_20250807_090135470.jpg",
+        "latitude": 39.982928972222226,
+        "longitude": 116.396428,
+        "time": "2025-08-07 01:01:35",
+        "imageUrl": "file:///D:/video/demo/pic/IMG_20250807_090135470.jpg",
+        "sourceUrl": "file:///D:/video/demo/pic/IMG_20250807_090135470.jpg",
+        "description": "图片文件 - 2.48 MB"
+      },
+      {
+        "filename": "IMG_20250807_090138779.jpg",
+        "latitude": 39.982928972222226,
+        "longitude": 116.396428,
+        "time": "2025-08-07 01:01:39",
+        "imageUrl": "file:///D:/video/demo/pic/IMG_20250807_090138779.jpg",
+        "sourceUrl": "file:///D:/video/demo/pic/IMG_20250807_090138779.jpg",
+        "description": "图片文件 - 2.54 MB"
+      }
+    ]
+  },
+  {
+    "filename": "IMG_20250909_094144503.jpg",
+    "latitude": 40.018188,
+    "longitude": 116.37987299999999,
+    "time": "2025-09-09 01:41:45",
+    "imageUrl": "file:///D:/video/demo/pic/IMG_20250909_094144503.jpg",
+    "sourceUrl": "file:///D:/video/demo/pic/IMG_20250909_094144503.jpg",
+    "description": "图片文件 - 4.24 MB"
+  }
+];
+        var routePoints = [];
+
+        points.forEach(function(point) {
+            if (point.latitude !== null && point.longitude !== null) {
+                routePoints.push([point.latitude, point.longitude]);
+
+                var content = '<div class="info-window-content">';
+                if (point.clusterSize) {
+                    content += '<div class="cluster-badge">' + point.clusterSize + ' 个点位</div>';
+                    point.items.forEach(function(item) {
+                        content += '<div style="margin-top: 10px;">';
+                        content += '<h4>' + (item.filename || '未知') + '</h4>';
+                        if (item.imageUrl) {
+                            content += '<img src="' + item.imageUrl + '" />';
+                        } else if (item.videoUrl) {
+                            content += '<video controls src="' + item.videoUrl + '"></video>';
+                        }
+                        content += '<p>' + (item.time || '') + '</p>';
+                        if (item.sourceUrl) {
+                            content += '<a href="' + item.sourceUrl + '" target="_blank">打开源文件</a>';
+                        }
+                        content += '</div>';
+                    });
+                } else {
+                    content += '<h4>' + (point.filename || '未知') + '</h4>';
+                    if (point.imageUrl) {
+                        content += '<img src="' + point.imageUrl + '" />';
+                    } else if (point.videoUrl) {
+                        content += '<video controls src="' + point.videoUrl + '"></video>';
+                    }
+                    content += '<p>' + (point.description || '') + '</p>';
+                    content += '<p>' + (point.time || '') + '</p>';
+                    if (point.sourceUrl) {
+                        content += '<a href="' + point.sourceUrl + '" target="_blank">打开源文件</a>';
+                    }
+                }
+                content += '</div>';
+
+                var marker = L.marker([point.latitude, point.longitude]);
+                marker.bindPopup(content);
+                marker.addTo(map);
+            }
+        });
+
+        // Base polyline
+        if (routePoints.length > 1) {
+            var baseLine = L.polyline(routePoints, {
+                color: '#3366FF',
+                weight: 3,
+                opacity: 0.3
+            }).addTo(map);
+        }
+
+        // Directional animation
+        var isPlaying = false;
+        var animIdx = 0;
+        var subIdx = 0;
+        var speedIdx = 0;
+        var speeds = [1, 2, 4, 8];
+        var animTimer = null;
+        var animLine = null;
+        var animMarker = null;
+        var allMarkers = [];
+        var startMarkerIdx = 0; // user-clicked marker index, defaults to 0
+
+        var playBtn = document.getElementById('playBtn');
+        var progressBar = document.getElementById('progressBar');
+        var pointLabel = document.getElementById('pointLabel');
+        var speedBtn = document.getElementById('speedBtn');
+        var trailControls = document.getElementById('trailControls');
+
+        // Collect all markers for popup access
+        map.eachLayer(function(layer) {
+            if (layer instanceof L.Marker && !(layer instanceof L.Marker && layer.options.zIndexOffset === 1000)) {
+                allMarkers.push(layer);
+            }
+        });
+
+        // Click on any marker to set start point
+        if (routePoints.length > 1) {
+            map.eachLayer(function(layer) {
+                if (layer instanceof L.Marker && layer.options.zIndexOffset !== 1000) {
+                    layer.on('click', function() {
+                        for (var i = 0; i < allMarkers.length; i++) {
+                            if (allMarkers[i] === layer) {
+                                startMarkerIdx = i;
+                                break;
+                            }
+                        }
+                        // If currently playing, restart from clicked point
+                        if (isPlaying) {
+                            stopAnim();
+                            startAnim();
+                        }
+                    });
+                }
+            });
+        }
+
+        if (routePoints.length > 1) {
+            trailControls.style.display = 'flex';
+
+            speedBtn.addEventListener('click', function() {
+                speedIdx = (speedIdx + 1) % speeds.length;
+                speedBtn.textContent = speeds[speedIdx] + 'x';
+                // Don't restart, just continue from current position
+            });
+
+            function startAnim() {
+                isPlaying = true;
+                playBtn.innerHTML = '&#10074;&#10074;';
+                if (animLine) map.removeLayer(animLine);
+                if (animMarker) map.removeLayer(animMarker);
+                map.closePopup();
+
+                animLine = L.polyline([], { color: '#3366FF', weight: 4, opacity: 0.9 }).addTo(map);
+
+                var arrowIcon = L.divIcon({
+                    html: '<div style="width:16px;height:16px;background:#ff4444;border-radius:50%;border:3px solid #fff;box-shadow:0 0 12px rgba(255,68,68,0.6);"></div>',
+                    iconSize: [16, 16],
+                    iconAnchor: [8, 8],
+                    className: ''
+                });
+                animMarker = L.marker(routePoints[startMarkerIdx], { icon: arrowIcon, zIndexOffset: 1000 }).addTo(map);
+
+                animIdx = startMarkerIdx;
+                subIdx = 0;
+
+                // Show first point popup and pause 1s before moving
+                showPointPopup(animIdx);
+                animTimer = setTimeout(function() {
+                    map.closePopup();
+                    if (isPlaying) tick();
+                }, 1000);
+            }
+
+            function stopAnim() {
+                isPlaying = false;
+                playBtn.innerHTML = '&#9654;';
+                if (animTimer) clearTimeout(animTimer);
+                animTimer = null;
+                map.closePopup();
+            }
+
+            function showPointPopup(idx) {
+                if (idx >= 0 && idx < allMarkers.length) {
+                    allMarkers[idx].openPopup();
+                }
+            }
+
+            function tick() {
+                if (!isPlaying) return;
+                if (animIdx >= routePoints.length - 1) {
+                    animIdx = 0;
+                    subIdx = 0;
+                    startMarkerIdx = 0;
+                    animLine.setLatLngs([]);
+                    map.closePopup();
+                }
+                var from = routePoints[animIdx];
+                var to = routePoints[animIdx + 1];
+                subIdx++;
+                var steps = Math.max(10, Math.floor(60 / speeds[speedIdx]));
+                var prog = Math.min(subIdx / steps, 1);
+                var lat = from[0] + (to[0] - from[0]) * prog;
+                var lng = from[1] + (to[1] - from[1]) * prog;
+
+                var currentPath = routePoints.slice(0, animIdx + 1);
+                currentPath.push([lat, lng]);
+                animLine.setLatLngs(currentPath);
+                animMarker.setLatLng([lat, lng]);
+
+                var totalProg = ((animIdx + prog) / (routePoints.length - 1)) * 100;
+                progressBar.style.width = totalProg + '%';
+                pointLabel.textContent = (animIdx + 1) + '/' + (routePoints.length - 1);
+
+                if (prog >= 1) {
+                    // Arrived at waypoint — show popup and pause 1 second
+                    showPointPopup(animIdx + 1);
+                    animTimer = setTimeout(function() {
+                        map.closePopup();
+                        animIdx++;
+                        subIdx = 0;
+                        if (isPlaying) tick();
+                    }, 1000);
+                    return;
+                }
+                animTimer = setTimeout(tick, 50 / speeds[speedIdx]);
+            }
+
+            playBtn.addEventListener('click', function() {
+                isPlaying ? stopAnim() : startAnim();
+            });
+        }
+
+        if (routePoints.length > 0) {
+            var bounds = L.latLngBounds(routePoints);
+            map.fitBounds(bounds, { padding: [50, 50] });
+        }
+    </script>
+</body>
+</html>

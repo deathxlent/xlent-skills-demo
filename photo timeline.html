@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的照片时间线</title>
+    <link title="timeline-styles" rel="stylesheet" href="https://cdn.knightlab.com/libs/timeline3/latest/css/timeline.css">
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 0; background: #f5f5f5; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        .timeline-header {
+            background: #1a1a2e;
+            color: #eaeaea;
+            padding: 24px 32px;
+            text-align: center;
+        }
+        .timeline-header h1 {
+            margin: 0;
+            font-size: 28px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+        .timeline-header p {
+            margin: 6px 0 0;
+            font-size: 14px;
+            color: #999;
+        }
+        #timeline-embed { width: 100%; height: 700px; }
+    </style>
+</head>
+<body>
+    <div class="timeline-header">
+        <h1>我的照片时间线</h1>
+        <p>基于文件内容生成的交互式时间线</p>
+    </div>
+    <div id='timeline-embed'></div>
+
+    <script src="https://cdn.knightlab.com/libs/timeline3/latest/js/timeline.js"></script>
+    <script type="text/javascript">
+        var timeline_json = {
+  "title": {
+    "text": {
+      "headline": "我的照片时间线",
+      "text": "基于文件内容生成的交互式时间线"
+    }
+  },
+  "events": [
+    {
+      "start_date": {
+        "year": 2025,
+        "month": 3,
+        "day": 21
+      },
+      "text": {
+        "headline": "IMG_20250321_094748244.jpg",
+        "text": "<p>大小: 2.58 MB</p><p>时间: 2025-03-21 01:47:48</p>"
+      },
+      "media": {
+        "url": "file:///D:/video/demo/pic/IMG_20250321_094748244.jpg",
+        "caption": "IMG_20250321_094748244.jpg"
+      }
+    },
+    {
+      "start_date": {
+        "year": 2025,
+        "month": 3,
+        "day": 21
+      },
+      "text": {
+        "headline": "IMG_20250321_100040671_HDR.jpg",
+        "text": "<p>大小: 4.32 MB</p><p>时间: 2025-03-21 02:00:41</p>"
+      },
+      "media": {
+        "url": "file:///D:/video/demo/pic/IMG_20250321_100040671_HDR.jpg",
+        "caption": "IMG_20250321_100040671_HDR.jpg"
+      }
+    },
+    {
+      "start_date": {
+        "year": 2025,
+        "month": 3,
+        "day": 21
+      },
+      "text": {
+        "headline": "IMG_20250321_101109142.jpg",
+        "text": "<p>大小: 2.68 MB</p><p>时间: 2025-03-21 02:11:09</p>"
+      },
+      "media": {
+        "url": "file:///D:/video/demo/pic/IMG_20250321_101109142.jpg",
+        "caption": "IMG_20250321_101109142.jpg"
+      }
+    },
+    {
+      "start_date": {
+        "year": 2025,
+        "month": 3,
+        "day": 21
+      },
+      "text": {
+        "headline": "IMG_20250321_102531311.jpg",
+        "text": "<p>大小: 2.94 MB</p><p>时间: 2025-03-21 02:25:31</p>"
+      },
+      "media": {
+        "url": "file:///D:/video/demo/pic/IMG_20250321_102531311.jpg",
+        "caption": "IMG_20250321_102531311.jpg"
+      }
+    },
+    {
+      "start_date": {
+        "year": 2025,
+        "month": 3,
+        "day": 28
+      },
+      "text": {
+        "headline": "IMG_20250328_090007915.jpg",
+        "text": "<p>大小: 4.60 MB</p><p>时间: 2025-03-28 01:00:08</p>"
+      },
+      "media": {
+        "url": "file:///D:/video/demo/pic/IMG_20250328_090007915.jpg",
+        "caption": "IMG_20250328_090007915.jpg"
+      }
+    },
+    {
+      "start_date": {
+        "year": 2025,
+        "month": 3,
+        "day": 28
+      },
+      "text": {
+        "headline": "IMG_20250328_094002619.jpg",
+        "text": "<p>大小: 6.32 MB</p><p>时间: 2025-03-28 01:40:03</p>"
+      },
+      "media": {
+        "url": "file:///D:/video/demo/pic/IMG_20250328_094002619.jpg",
+        "caption": "IMG_20250328_094002619.jpg"
+      }
+    },
+    {
+      "start_date": {
+        "year": 2025,
+        "month": 4,
+        "day": 3
+      },
+      "text": {
+        "headline": "IMG_20250403_175450725_HDR.jpg",
+        "text": "<p>大小: 3.00 MB</p><p>时间: 2025-04-03 09:54:52</p>"
+      },
+      "media": {
+        "url": "file:///D:/video/demo/pic/IMG_20250403_175450725_HDR.jpg",
+        "caption": "IMG_20250403_175450725_HDR.jpg"
+      }
+    },
+    {
+      "start_date": {
+        "year": 2025,
+        "month": 4,
+        "day": 8
+      },
+      "text": {
+        "headline": "IMG_20250408_094344396_HDR.jpg",
+        "text": "<p>大小: 4.14 MB</p><p>时间: 2025-04-08 01:43:45</p>"
+      },
+      "media": {
+        "url": "file:///D:/video/demo/pic/IMG_20250408_094344396_HDR.jpg",
+        "caption": "IMG_20250408_094344396_HDR.jpg"
+      }
+    },
+    {
+      "start_date": {
+        "year": 2025,
+        "month": 4,
+        "day": 11
+      },
+      "text": {
+        "headline": "IMG_20250411_093833464.jpg",
+        "text": "<p>大小: 4.40 MB</p><p>时间: 2025-04-11 01:38:34</p>"
+      },
+      "media": {
+        "url": "file:///D:/video/demo/pic/IMG_20250411_093833464.jpg",
+        "caption": "IMG_20250411_093833464.jpg"
+      }
+    },
+    {
+      "start_date": {
+        "year": 2025,
+        "month": 5,
+        "day": 11
+      },
+      "text": {
+        "headline": "EDIT_20250511_194113.jpg",
+        "text": "<p>大小: 758.85 KB</p><p>时间: 2025-05-11 08:49:15</p>"
+      },
+      "media": {
+        "url": "file:///D:/video/demo/pic/EDIT_20250511_194113.jpg",
+        "caption": "EDIT_20250511_194113.jpg"
+      }
+    },
+    {
+      "start_date": {
+        "year": 2025,
+        "month": 6,
+        "day": 16
+      },
+      "text": {
+        "headline": "IMG_20250616_100528117.jpg",
+        "text": "<p>大小: 3.50 MB</p><p>时间: 2025-06-16 02:05:28</p>"
+      },
+      "media": {
+        "url": "file:///D:/video/demo/pic/IMG_20250616_100528117.jpg",
+        "caption": "IMG_20250616_100528117.jpg"
+      }
+    },
+    {
+      "start_date": {
+        "year": 2025,
+        "month": 6,
+        "day": 24
+      },
+      "text": {
+        "headline": "IMG_20250624_123911967.jpg",
+        "text": "<p>大小: 5.40 MB</p><p>时间: 2025-06-24 04:39:12</p>"
+      },
+      "media": {
+        "url": "file:///D:/video/demo/pic/IMG_20250624_123911967.jpg",
+        "caption": "IMG_20250624_123911967.jpg"
+      }
+    },
+    {
+      "start_date": {
+        "year": 2025,
+        "month": 8,
+        "day": 7
+      },
+      "text": {
+        "headline": "IMG_20250807_090135470.jpg",
+        "text": "<p>大小: 2.48 MB</p><p>时间: 2025-08-07 01:01:35</p>"
+      },
+      "media": {
+        "url": "file:///D:/video/demo/pic/IMG_20250807_090135470.jpg",
+        "caption": "IMG_20250807_090135470.jpg"
+      }
+    },
+    {
+      "start_date": {
+        "year": 2025,
+        "month": 8,
+        "day": 7
+      },
+      "text": {
+        "headline": "IMG_20250807_090138779.jpg",
+        "text": "<p>大小: 2.54 MB</p><p>时间: 2025-08-07 01:01:39</p>"
+      },
+      "media": {
+        "url": "file:///D:/video/demo/pic/IMG_20250807_090138779.jpg",
+        "caption": "IMG_20250807_090138779.jpg"
+      }
+    },
+    {
+      "start_date": {
+        "year": 2025,
+        "month": 9,
+        "day": 9
+      },
+      "text": {
+        "headline": "IMG_20250909_094144503.jpg",
+        "text": "<p>大小: 4.24 MB</p><p>时间: 2025-09-09 01:41:45</p>"
+      },
+      "media": {
+        "url": "file:///D:/video/demo/pic/IMG_20250909_094144503.jpg",
+        "caption": "IMG_20250909_094144503.jpg"
+      }
+    },
+    {
+      "start_date": {
+        "year": 2025,
+        "month": 9,
+        "day": 9
+      },
+      "text": {
+        "headline": "VID_20250909_094153602.mp4",
+        "text": "<p>大小: 67.81 MB</p><p>时间: 2025-09-09 01:42:24</p><video controls src=\"file:///D:/video/demo/pic/VID_20250909_094153602.mp4\" style=\"max-width: 100%;\"></video>"
+      }
+    }
+  ]
+};
+        window.timeline = new TL.Timeline('timeline-embed', timeline_json, {
+            language: 'zh',
+            start_at_end: false,
+            timenav_height: 200
+        });
+    </script>
+</body>
+</html>

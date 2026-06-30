@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>红军四渡赤水</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        body { margin: 0; padding: 0; }
+        #mapContainer { width: 100vw; height: 100vh; }
+        .info-window-content { max-width: 300px; font-family: sans-serif; }
+        .info-window-content img { max-width: 100%; max-height: 150px; }
+        .info-window-content video { max-width: 100%; max-height: 150px; }
+        .cluster-badge { background: #ff6b6b; color: white; border-radius: 50%; padding: 2px 8px; font-size: 12px; display: inline-block; }
+        .leaflet-popup-content-wrapper { border-radius: 8px; }
+        .trail-controls { position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); z-index: 1000; display: flex; align-items: center; gap: 12px; background: rgba(0,0,0,0.75); backdrop-filter: blur(8px); padding: 10px 20px; border-radius: 30px; color: #fff; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        .trail-controls button { background: none; border: 2px solid rgba(255,255,255,0.8); color: #fff; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+        .trail-controls button:hover { background: rgba(255,255,255,0.2); border-color: #fff; }
+        .trail-progress { flex: 1; min-width: 120px; max-width: 260px; height: 4px; background: rgba(255,255,255,0.2); border-radius: 2px; overflow: hidden; }
+        .trail-progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #3366FF, #00ccff); border-radius: 2px; }
+        .trail-point-label { font-size: 13px; white-space: nowrap; min-width: 40px; text-align: center; }
+        .trail-speed-btn { font-size: 11px; width: auto; padding: 0 8px; border-radius: 14px; height: 28px; border-width: 1px; }
+    </style>
+</head>
+<body>
+    <div id="mapContainer"></div>
+
+    <div class="trail-controls" id="trailControls" style="display: none;">
+        <button id="playBtn" title="Play/Pause">&#9654;</button>
+        <div class="trail-progress"><div class="trail-progress-bar" id="progressBar"></div></div>
+        <span class="trail-point-label" id="pointLabel">0/0</span>
+        <button class="trail-speed-btn" id="speedBtn" title="Speed">1x</button>
+    </div>
+
+    <script type="text/javascript">
+        var map = L.map('mapContainer', {
+            center: [39.90923, 116.397428],
+            zoom: 10
+        });
+
+        L.tileLayer('https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}', {
+            attribution: '&copy; <a href="https://www.amap.com">高德地图</a>',
+            subdomains: '1234',
+            maxZoom: 18
+        }).addTo(map);
+
+        var points = [
+  {
+    "filename": "遵义",
+    "description": "遵义会议召开地，四渡赤水的起点",
+    "latitude": 27.7254,
+    "longitude": 106.9271,
+    "time": "1935-01-19 05:00:00",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "娄山关",
+    "description": "红军北上的第一道关口",
+    "latitude": 27.94,
+    "longitude": 106.92,
+    "time": "1935-01-19 13:00:00",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "桐梓",
+    "description": "黔北重镇",
+    "latitude": 28.133,
+    "longitude": 106.826,
+    "time": "1935-01-19 21:00:00",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "松坎",
+    "description": "向土城方向前进",
+    "latitude": 28.52,
+    "longitude": 106.78,
+    "time": "1935-01-20 05:00:00",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "温水",
+    "description": "进入赤水地区",
+    "latitude": 28.46,
+    "longitude": 106.45,
+    "time": "1935-01-20 13:00:00",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "东皇殿",
+    "description": "现习水县东皇镇",
+    "latitude": 28.35,
+    "longitude": 106.23,
+    "time": "1935-01-20 21:00:00",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "土城",
+    "description": "一渡赤水决策地，土城战役在此打响",
+    "latitude": 28.41,
+    "longitude": 106.05,
+    "time": "1935-01-21 05:00:00",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "浑溪口",
+    "description": "一渡赤水主要渡口",
+    "latitude": 28.43,
+    "longitude": 105.98,
+    "time": "1935-01-21 13:00:00",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "元厚",
+    "description": "一渡赤水渡口之一",
+    "latitude": 28.45,
+    "longitude": 105.88,
+    "time": "1935-01-21 21:00:00",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "太平渡",
+    "description": "重要渡口，一、二、四渡均经过",
+    "latitude": 28.3,
+    "longitude": 106.1,
+    "time": "1935-01-22 05:00:00",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "扎西",
+    "description": "一渡后集结地（现威信县），扎西会议",
+    "latitude": 27.846,
+    "longitude": 105.03,
+    "time": "1935-01-22 13:00:00",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "威信",
+    "description": "扎西会议，整编部队",
+    "latitude": 27.846,
+    "longitude": 105.03,
+    "time": "1935-01-22 21:00:00",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "水田寨",
+    "description": "扎西会议期间驻地",
+    "latitude": 27.78,
+    "longitude": 105.1,
+    "time": "1935-01-23 05:00:00",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "大河滩",
+    "description": "回师东进途中",
+    "latitude": 27.8,
+    "longitude": 105.8,
+    "time": "1935-01-23 13:00:00",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "白沙",
+    "description": "二渡赤水前集结",
+    "latitude": 28.1,
+    "longitude": 105.9,
+    "time": "1935-01-23 21:00:00",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "二郎滩",
+    "description": "二渡赤水主要渡口",
+    "latitude": 28.21,
+    "longitude": 106.17,
+    "time": "1935-01-24 05:00:00",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "太平渡",
+    "description": "二渡赤水渡口",
+    "latitude": 28.3,
+    "longitude": 106.1,
+    "time": "1935-01-24 13:00:00",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "淋滩",
+    "description": "二渡赤水渡口之一",
+    "latitude": 28.24,
+    "longitude": 106.21,
+    "time": "1935-01-24 21:00:00",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "回龙场",
+    "description": "渡过赤水后的集结地",
+    "latitude": 28.22,
+    "longitude": 106.38,
+    "time": "1935-01-25 05:00:00",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "桐梓",
+    "description": "二渡赤水后攻占桐梓",
+    "latitude": 28.133,
+    "longitude": 106.826,
+    "time": "1935-01-25 13:00:00",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "娄山关",
+    "description": "娄山关大捷，主席写下'雄关漫道真如铁'",
+    "latitude": 27.94,
+    "longitude": 106.92,
+    "time": "1935-01-25 21:00:00",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "遵义",
+    "description": "遵义战役大捷，二次占领遵义",
+    "latitude": 27.7254,
+    "longitude": 106.9271,
+    "time": "1935-01-26 05:00:00",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "遵义",
+    "description": "遵义战役后休整",
+    "latitude": 27.7254,
+    "longitude": 106.9271,
+    "time": "1935-01-26 13:00:00",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "鸭溪",
+    "description": "红军主力西进",
+    "latitude": 27.55,
+    "longitude": 106.7,
+    "time": "1935-01-26 21:00:00",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "枫香坝",
+    "description": "西进途中",
+    "latitude": 27.48,
+    "longitude": 106.54,
+    "time": "1935-01-27 05:00:00",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "长干山",
+    "description": "三渡赤水前集结",
+    "latitude": 27.44,
+    "longitude": 106.38,
+    "time": "1935-01-27 13:00:00",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "井坝",
+    "description": "向茅台前进",
+    "latitude": 27.5,
+    "longitude": 106.2,
+    "time": "1935-01-27 21:00:00",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "茅台",
+    "description": "三渡赤水渡口，茅台酒慰劳红军",
+    "latitude": 27.72,
+    "longitude": 106.37,
+    "time": "1935-01-28 05:00:00",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "草帘溪",
+    "description": "渡过赤水后",
+    "latitude": 27.8,
+    "longitude": 106.3,
+    "time": "1935-01-28 13:00:00",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "古蔺",
+    "description": "三渡后进入古蔺地区",
+    "latitude": 28.04,
+    "longitude": 105.81,
+    "time": "1935-01-28 21:00:00",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "大村",
+    "description": "古蔺境内",
+    "latitude": 28.03,
+    "longitude": 105.94,
+    "time": "1935-01-29 05:00:00",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "太平渡",
+    "description": "四渡赤水渡口（第四次经过）",
+    "latitude": 28.3,
+    "longitude": 106.1,
+    "time": "1935-01-29 13:00:00",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "二郎滩",
+    "description": "四渡赤水渡口",
+    "latitude": 28.21,
+    "longitude": 106.17,
+    "time": "1935-01-29 21:00:00",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "九溪口",
+    "description": "四渡赤水渡口之一",
+    "latitude": 28.31,
+    "longitude": 106.07,
+    "time": "1935-01-30 05:00:00",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "马桑坪",
+    "description": "渡过赤水后南下",
+    "latitude": 28.25,
+    "longitude": 106.12,
+    "time": "1935-01-30 13:00:00",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "遵义",
+    "description": "红军佯攻遵义",
+    "latitude": 27.7254,
+    "longitude": 106.9271,
+    "time": "1935-01-30 21:00:00",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "乌江",
+    "description": "南渡乌江，跳出国军包围圈",
+    "latitude": 27.32,
+    "longitude": 106.83,
+    "time": "1935-01-31 05:00:00",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "息烽",
+    "description": "南渡乌江后的第一个县城",
+    "latitude": 27.09,
+    "longitude": 106.74,
+    "time": "1935-01-31 13:00:00",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "扎佐",
+    "description": "逼近贵阳",
+    "latitude": 26.85,
+    "longitude": 106.72,
+    "time": "1935-01-31 21:00:00",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "贵阳",
+    "description": "佯攻贵阳，蒋介石坐镇指挥",
+    "latitude": 26.647,
+    "longitude": 106.63,
+    "time": "1935-02-01 05:00:00",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "龙里",
+    "description": "贵阳附近虚晃一枪",
+    "latitude": 26.45,
+    "longitude": 106.98,
+    "time": "1935-02-01 13:00:00",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "定番",
+    "description": "西进云南",
+    "latitude": 26.15,
+    "longitude": 106.65,
+    "time": "1935-02-01 21:00:00",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "紫云",
+    "description": "穿过贵州",
+    "latitude": 25.75,
+    "longitude": 106.08,
+    "time": "1935-02-02 05:00:00",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "兴仁",
+    "description": "黔西南",
+    "latitude": 25.43,
+    "longitude": 105.19,
+    "time": "1935-02-02 13:00:00",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "白层",
+    "description": "北盘江渡口",
+    "latitude": 25.28,
+    "longitude": 105.74,
+    "time": "1935-02-02 21:00:00",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "曲靖",
+    "description": "进入云南",
+    "latitude": 25.49,
+    "longitude": 103.797,
+    "time": "1935-02-03 05:00:00",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "沾益",
+    "description": "云南境内",
+    "latitude": 25.6,
+    "longitude": 103.82,
+    "time": "1935-02-03 13:00:00",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "寻甸",
+    "description": "云南",
+    "latitude": 25.56,
+    "longitude": 103.26,
+    "time": "1935-02-03 21:00:00",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "柯渡",
+    "description": "中央军委驻地",
+    "latitude": 25.59,
+    "longitude": 102.9,
+    "time": "1935-02-04 05:00:00",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "禄劝",
+    "description": "向金沙江前进",
+    "latitude": 25.55,
+    "longitude": 102.47,
+    "time": "1935-02-04 13:00:00",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "皎平渡",
+    "description": "红军主力渡金沙江渡口",
+    "latitude": 26.23,
+    "longitude": 102.55,
+    "time": "1935-02-04 21:00:00",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "金沙江",
+    "description": "巧渡金沙江，彻底甩掉追兵",
+    "latitude": 26.23,
+    "longitude": 102.55,
+    "time": "1935-02-05 05:00:00",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "会理",
+    "description": "会理会议，四渡赤水胜利结束",
+    "latitude": 26.656,
+    "longitude": 102.245,
+    "time": "1935-02-05 13:00:00",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  }
+];
+        var routePoints = [];
+
+        points.forEach(function(point) {
+            if (point.latitude !== null && point.longitude !== null) {
+                routePoints.push([point.latitude, point.longitude]);
+
+                var content = '<div class="info-window-content">';
+                if (point.clusterSize) {
+                    content += '<div class="cluster-badge">' + point.clusterSize + ' 个点位</div>';
+                    point.items.forEach(function(item) {
+                        content += '<div style="margin-top: 10px;">';
+                        content += '<h4>' + (item.filename || '未知') + '</h4>';
+                        if (item.imageUrl) {
+                            content += '<img src="' + item.imageUrl + '" />';
+                        } else if (item.videoUrl) {
+                            content += '<video controls src="' + item.videoUrl + '"></video>';
+                        }
+                        content += '<p>' + (item.time || '') + '</p>';
+                        if (item.sourceUrl) {
+                            content += '<a href="' + item.sourceUrl + '" target="_blank">打开源文件</a>';
+                        }
+                        content += '</div>';
+                    });
+                } else {
+                    content += '<h4>' + (point.filename || '未知') + '</h4>';
+                    if (point.imageUrl) {
+                        content += '<img src="' + point.imageUrl + '" />';
+                    } else if (point.videoUrl) {
+                        content += '<video controls src="' + point.videoUrl + '"></video>';
+                    }
+                    content += '<p>' + (point.description || '') + '</p>';
+                    content += '<p>' + (point.time || '') + '</p>';
+                    if (point.sourceUrl) {
+                        content += '<a href="' + point.sourceUrl + '" target="_blank">打开源文件</a>';
+                    }
+                }
+                content += '</div>';
+
+                var marker = L.marker([point.latitude, point.longitude]);
+                marker.bindPopup(content);
+                marker.addTo(map);
+            }
+        });
+
+        // Base polyline
+        if (routePoints.length > 1) {
+            var baseLine = L.polyline(routePoints, {
+                color: '#3366FF',
+                weight: 3,
+                opacity: 0.3
+            }).addTo(map);
+        }
+
+        // Directional animation
+        var isPlaying = false;
+        var animIdx = 0;
+        var subIdx = 0;
+        var speedIdx = 0;
+        var speeds = [1, 2, 4, 8];
+        var animTimer = null;
+        var animLine = null;
+        var animMarker = null;
+        var allMarkers = [];
+        var startMarkerIdx = 0; // user-clicked marker index, defaults to 0
+
+        var playBtn = document.getElementById('playBtn');
+        var progressBar = document.getElementById('progressBar');
+        var pointLabel = document.getElementById('pointLabel');
+        var speedBtn = document.getElementById('speedBtn');
+        var trailControls = document.getElementById('trailControls');
+
+        // Collect all markers for popup access
+        map.eachLayer(function(layer) {
+            if (layer instanceof L.Marker && !(layer instanceof L.Marker && layer.options.zIndexOffset === 1000)) {
+                allMarkers.push(layer);
+            }
+        });
+
+        // Click on any marker to set start point
+        if (routePoints.length > 1) {
+            map.eachLayer(function(layer) {
+                if (layer instanceof L.Marker && layer.options.zIndexOffset !== 1000) {
+                    layer.on('click', function() {
+                        for (var i = 0; i < allMarkers.length; i++) {
+                            if (allMarkers[i] === layer) {
+                                startMarkerIdx = i;
+                                break;
+                            }
+                        }
+                        // If currently playing, restart from clicked point
+                        if (isPlaying) {
+                            stopAnim();
+                            startAnim();
+                        }
+                    });
+                }
+            });
+        }
+
+        if (routePoints.length > 1) {
+            trailControls.style.display = 'flex';
+
+            speedBtn.addEventListener('click', function() {
+                speedIdx = (speedIdx + 1) % speeds.length;
+                speedBtn.textContent = speeds[speedIdx] + 'x';
+                // Don't restart, just continue from current position
+            });
+
+            function startAnim() {
+                isPlaying = true;
+                playBtn.innerHTML = '&#10074;&#10074;';
+                if (animLine) map.removeLayer(animLine);
+                if (animMarker) map.removeLayer(animMarker);
+                map.closePopup();
+
+                animLine = L.polyline([], { color: '#3366FF', weight: 4, opacity: 0.9 }).addTo(map);
+
+                var arrowIcon = L.divIcon({
+                    html: '<div style="width:16px;height:16px;background:#ff4444;border-radius:50%;border:3px solid #fff;box-shadow:0 0 12px rgba(255,68,68,0.6);"></div>',
+                    iconSize: [16, 16],
+                    iconAnchor: [8, 8],
+                    className: ''
+                });
+                animMarker = L.marker(routePoints[startMarkerIdx], { icon: arrowIcon, zIndexOffset: 1000 }).addTo(map);
+
+                animIdx = startMarkerIdx;
+                subIdx = 0;
+
+                // Show first point popup and pause 1s before moving
+                showPointPopup(animIdx);
+                animTimer = setTimeout(function() {
+                    map.closePopup();
+                    if (isPlaying) tick();
+                }, 1000);
+            }
+
+            function stopAnim() {
+                isPlaying = false;
+                playBtn.innerHTML = '&#9654;';
+                if (animTimer) clearTimeout(animTimer);
+                animTimer = null;
+                map.closePopup();
+            }
+
+            function showPointPopup(idx) {
+                if (idx >= 0 && idx < allMarkers.length) {
+                    allMarkers[idx].openPopup();
+                }
+            }
+
+            function tick() {
+                if (!isPlaying) return;
+                if (animIdx >= routePoints.length - 1) {
+                    animIdx = 0;
+                    subIdx = 0;
+                    startMarkerIdx = 0;
+                    animLine.setLatLngs([]);
+                    map.closePopup();
+                }
+                var from = routePoints[animIdx];
+                var to = routePoints[animIdx + 1];
+                subIdx++;
+                var steps = Math.max(10, Math.floor(60 / speeds[speedIdx]));
+                var prog = Math.min(subIdx / steps, 1);
+                var lat = from[0] + (to[0] - from[0]) * prog;
+                var lng = from[1] + (to[1] - from[1]) * prog;
+
+                var currentPath = routePoints.slice(0, animIdx + 1);
+                currentPath.push([lat, lng]);
+                animLine.setLatLngs(currentPath);
+                animMarker.setLatLng([lat, lng]);
+
+                var totalProg = ((animIdx + prog) / (routePoints.length - 1)) * 100;
+                progressBar.style.width = totalProg + '%';
+                pointLabel.textContent = (animIdx + 1) + '/' + (routePoints.length - 1);
+
+                if (prog >= 1) {
+                    // Arrived at waypoint — show popup and pause 1 second
+                    showPointPopup(animIdx + 1);
+                    animTimer = setTimeout(function() {
+                        map.closePopup();
+                        animIdx++;
+                        subIdx = 0;
+                        if (isPlaying) tick();
+                    }, 1000);
+                    return;
+                }
+                animTimer = setTimeout(tick, 50 / speeds[speedIdx]);
+            }
+
+            playBtn.addEventListener('click', function() {
+                isPlaying ? stopAnim() : startAnim();
+            });
+        }
+
+        if (routePoints.length > 0) {
+            var bounds = L.latLngBounds(routePoints);
+            map.fitBounds(bounds, { padding: [50, 50] });
+        }
+    </script>
+</body>
+</html>

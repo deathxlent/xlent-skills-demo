@@ -1,0 +1,4451 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>地理图</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        body { margin: 0; padding: 0; }
+        #mapContainer { width: 100vw; height: 100vh; }
+        .info-window-content { max-width: 300px; font-family: sans-serif; }
+        .info-window-content img { max-width: 100%; max-height: 150px; }
+        .info-window-content video { max-width: 100%; max-height: 150px; }
+        .cluster-badge { background: #ff6b6b; color: white; border-radius: 50%; padding: 2px 8px; font-size: 12px; display: inline-block; }
+        .leaflet-popup-content-wrapper { border-radius: 8px; }
+        .trail-controls { position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); z-index: 1000; display: flex; align-items: center; gap: 12px; background: rgba(0,0,0,0.75); backdrop-filter: blur(8px); padding: 10px 20px; border-radius: 30px; color: #fff; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        .trail-controls button { background: none; border: 2px solid rgba(255,255,255,0.8); color: #fff; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+        .trail-controls button:hover { background: rgba(255,255,255,0.2); border-color: #fff; }
+        .trail-progress { flex: 1; min-width: 120px; max-width: 260px; height: 4px; background: rgba(255,255,255,0.2); border-radius: 2px; overflow: hidden; }
+        .trail-progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #3366FF, #00ccff); border-radius: 2px; }
+        .trail-point-label { font-size: 13px; white-space: nowrap; min-width: 40px; text-align: center; }
+        .trail-speed-btn { font-size: 11px; width: auto; padding: 0 8px; border-radius: 14px; height: 28px; border-width: 1px; }
+    </style>
+</head>
+<body>
+    <div id="mapContainer"></div>
+
+    <div class="trail-controls" id="trailControls" style="display: none;">
+        <button id="playBtn" title="Play/Pause">&#9654;</button>
+        <div class="trail-progress"><div class="trail-progress-bar" id="progressBar"></div></div>
+        <span class="trail-point-label" id="pointLabel">0/0</span>
+        <button class="trail-speed-btn" id="speedBtn" title="Speed">1x</button>
+    </div>
+
+    <script type="text/javascript">
+        var map = L.map('mapContainer', {
+            center: [39.90923, 116.397428],
+            zoom: 10
+        });
+
+        L.tileLayer('https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}', {
+            attribution: '&copy; <a href="https://www.amap.com">高德地图</a>',
+            subdomains: '1234',
+            maxZoom: 18
+        }).addTo(map);
+
+        var points = [
+  {
+    "filename": "德胜门",
+    "description": "",
+    "latitude": 39.9483,
+    "longitude": 116.3747,
+    "time": "2026-06-30 05:06:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "清河",
+    "description": "",
+    "latitude": 40.0403,
+    "longitude": 116.3354,
+    "time": "2026-06-30 05:16:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "沙河",
+    "description": "",
+    "latitude": 40.1485,
+    "longitude": 116.2872,
+    "time": "2026-06-30 05:26:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "昌平县",
+    "description": "",
+    "latitude": 40.2206,
+    "longitude": 116.2332,
+    "time": "2026-06-30 05:36:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "南口",
+    "description": "",
+    "latitude": 40.24,
+    "longitude": 116.13,
+    "time": "2026-06-30 05:46:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "青龙桥",
+    "description": "",
+    "latitude": 40.35,
+    "longitude": 116.01,
+    "time": "2026-06-30 05:56:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "康庄子",
+    "description": "",
+    "latitude": 40.32,
+    "longitude": 115.82,
+    "time": "2026-06-30 06:06:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "怀来县",
+    "description": "",
+    "latitude": 40.4052,
+    "longitude": 115.5178,
+    "time": "2026-06-30 06:16:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "沙城",
+    "description": "",
+    "latitude": 40.39,
+    "longitude": 115.51,
+    "time": "2026-06-30 06:26:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "保安",
+    "description": "",
+    "latitude": 40.45,
+    "longitude": 115.42,
+    "time": "2026-06-30 06:36:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "下花园",
+    "description": "",
+    "latitude": 40.4881,
+    "longitude": 115.2864,
+    "time": "2026-06-30 06:46:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "宣化",
+    "description": "",
+    "latitude": 40.6093,
+    "longitude": 115.0591,
+    "time": "2026-06-30 06:56:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "俞岭",
+    "description": "",
+    "latitude": 40.65,
+    "longitude": 114.95,
+    "time": "2026-06-30 07:06:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "张家口",
+    "description": "",
+    "latitude": 40.7685,
+    "longitude": 114.8863,
+    "time": "2026-06-30 07:16:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "柴沟",
+    "description": "",
+    "latitude": 40.88,
+    "longitude": 114.67,
+    "time": "2026-06-30 07:26:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "西湾",
+    "description": "",
+    "latitude": 40.9,
+    "longitude": 114.5,
+    "time": "2026-06-30 07:36:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "天镇",
+    "description": "",
+    "latitude": 40.42,
+    "longitude": 114.09,
+    "time": "2026-06-30 07:46:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "阳高县",
+    "description": "",
+    "latitude": 40.36,
+    "longitude": 113.74,
+    "time": "2026-06-30 07:56:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "聚乐堡",
+    "description": "",
+    "latitude": 40.23,
+    "longitude": 113.58,
+    "time": "2026-06-30 08:06:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "周氏庄",
+    "description": "",
+    "latitude": 40.15,
+    "longitude": 113.38,
+    "time": "2026-06-30 08:16:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "大同",
+    "description": "",
+    "latitude": 40.0768,
+    "longitude": 113.3001,
+    "time": "2026-06-30 08:26:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "孤山",
+    "description": "",
+    "latitude": 40.1,
+    "longitude": 113.2,
+    "time": "2026-06-30 08:36:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "丰镇",
+    "description": "",
+    "latitude": 40.4368,
+    "longitude": 113.1632,
+    "time": "2026-06-30 08:46:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "集宁",
+    "description": "",
+    "latitude": 40.9939,
+    "longitude": 113.1026,
+    "time": "2026-06-30 08:56:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "平地泉",
+    "description": "",
+    "latitude": 41,
+    "longitude": 113.08,
+    "time": "2026-06-30 09:06:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "三岔口",
+    "description": "",
+    "latitude": 40.96,
+    "longitude": 112.85,
+    "time": "2026-06-30 09:16:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "十八台",
+    "description": "",
+    "latitude": 41,
+    "longitude": 112.65,
+    "time": "2026-06-30 09:26:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "卓资山",
+    "description": "",
+    "latitude": 40.8953,
+    "longitude": 112.5775,
+    "time": "2026-06-30 09:36:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "三道营",
+    "description": "",
+    "latitude": 40.93,
+    "longitude": 112.4,
+    "time": "2026-06-30 09:46:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "旗下营",
+    "description": "",
+    "latitude": 40.97,
+    "longitude": 112.2,
+    "time": "2026-06-30 09:56:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "陶卜齐",
+    "description": "",
+    "latitude": 40.91,
+    "longitude": 112.03,
+    "time": "2026-06-30 10:06:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "呼和浩特",
+    "description": "",
+    "latitude": 40.8422,
+    "longitude": 111.7498,
+    "time": "2026-06-30 10:16:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "萨拉齐",
+    "description": "",
+    "latitude": 40.55,
+    "longitude": 110.53,
+    "time": "2026-06-30 10:26:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "西包头",
+    "description": "",
+    "latitude": 40.56,
+    "longitude": 110,
+    "time": "2026-06-30 10:36:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "乌拉素海",
+    "description": "",
+    "latitude": 40.72,
+    "longitude": 108.65,
+    "time": "2026-06-30 10:46:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "石嘴山",
+    "description": "",
+    "latitude": 39.0202,
+    "longitude": 106.3848,
+    "time": "2026-06-30 10:56:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "宁夏回族自治区",
+    "description": "",
+    "latitude": 38.471,
+    "longitude": 106.2582,
+    "time": "2026-06-30 11:06:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "银川市",
+    "description": "",
+    "latitude": 38.4685,
+    "longitude": 106.273,
+    "time": "2026-06-30 11:16:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "中宁",
+    "description": "",
+    "latitude": 37.491,
+    "longitude": 105.685,
+    "time": "2026-06-30 11:26:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "甘肃兰州",
+    "description": "",
+    "latitude": 36.0613,
+    "longitude": 103.8343,
+    "time": "2026-06-30 11:36:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "西宁",
+    "description": "",
+    "latitude": 36.6171,
+    "longitude": 101.7782,
+    "time": "2026-06-30 11:46:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "凉州",
+    "description": "",
+    "latitude": 37.9281,
+    "longitude": 102.6418,
+    "time": "2026-06-30 11:56:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "永昌",
+    "description": "",
+    "latitude": 38.2439,
+    "longitude": 101.97,
+    "time": "2026-06-30 12:06:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "临泽",
+    "description": "",
+    "latitude": 39.15,
+    "longitude": 100.16,
+    "time": "2026-06-30 12:16:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "九泉",
+    "description": "",
+    "latitude": 39.74,
+    "longitude": 98.5,
+    "time": "2026-06-30 12:26:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "玉门",
+    "description": "",
+    "latitude": 40.2869,
+    "longitude": 97.0459,
+    "time": "2026-06-30 12:36:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "猩猩峡",
+    "description": "",
+    "latitude": 41.8,
+    "longitude": 95.28,
+    "time": "2026-06-30 12:46:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "新疆",
+    "description": "",
+    "latitude": 43.83,
+    "longitude": 87.58,
+    "time": "2026-06-30 12:56:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "哈密",
+    "description": "",
+    "latitude": 42.8185,
+    "longitude": 93.5152,
+    "time": "2026-06-30 13:06:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "乌鲁木齐",
+    "description": "",
+    "latitude": 43.8256,
+    "longitude": 87.6168,
+    "time": "2026-06-30 13:16:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "达阪城",
+    "description": "",
+    "latitude": 43.36,
+    "longitude": 88.3,
+    "time": "2026-06-30 13:26:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "库来氏",
+    "description": "",
+    "latitude": 42,
+    "longitude": 84,
+    "time": "2026-06-30 13:36:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "马齐库车",
+    "description": "",
+    "latitude": 41.72,
+    "longitude": 82.96,
+    "time": "2026-06-30 13:46:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "温宿",
+    "description": "",
+    "latitude": 41.272,
+    "longitude": 80.24,
+    "time": "2026-06-30 13:56:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "泽堡",
+    "description": "",
+    "latitude": 38,
+    "longitude": 77,
+    "time": "2026-06-30 14:06:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "昆仑山",
+    "description": "",
+    "latitude": 36,
+    "longitude": 81,
+    "time": "2026-06-30 14:16:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "聂拉木",
+    "description": "",
+    "latitude": 28.15,
+    "longitude": 85.98,
+    "time": "2026-06-30 14:26:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "扎什",
+    "description": "",
+    "latitude": 29.27,
+    "longitude": 88.88,
+    "time": "2026-06-30 14:36:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "伦布",
+    "description": "",
+    "latitude": 29.27,
+    "longitude": 88.89,
+    "time": "2026-06-30 14:46:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "多拉本",
+    "description": "",
+    "latitude": 29.2,
+    "longitude": 89,
+    "time": "2026-06-30 14:56:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "天泉",
+    "description": "",
+    "latitude": 29.8,
+    "longitude": 90,
+    "time": "2026-06-30 15:06:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "柴达木",
+    "description": "",
+    "latitude": 30,
+    "longitude": 92,
+    "time": "2026-06-30 15:16:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "齐木",
+    "description": "",
+    "latitude": 29.5,
+    "longitude": 90.5,
+    "time": "2026-06-30 15:26:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "沙尔",
+    "description": "",
+    "latitude": 29.6,
+    "longitude": 91,
+    "time": "2026-06-30 15:36:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "拉萨",
+    "description": "",
+    "latitude": 29.65,
+    "longitude": 91.1,
+    "time": "2026-06-30 15:46:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "墨竹工卡",
+    "description": "",
+    "latitude": 29.8331,
+    "longitude": 91.73,
+    "time": "2026-06-30 15:56:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "拉里",
+    "description": "",
+    "latitude": 29.9,
+    "longitude": 92.8,
+    "time": "2026-06-30 16:06:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "柴多木",
+    "description": "",
+    "latitude": 30,
+    "longitude": 94,
+    "time": "2026-06-30 16:16:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "巴塘",
+    "description": "",
+    "latitude": 30.005,
+    "longitude": 99.109,
+    "time": "2026-06-30 16:26:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "理塘",
+    "description": "",
+    "latitude": 29.996,
+    "longitude": 100.269,
+    "time": "2026-06-30 16:36:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "雅砻江",
+    "description": "",
+    "latitude": 30,
+    "longitude": 101,
+    "time": "2026-06-30 16:46:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "大渡河",
+    "description": "",
+    "latitude": 29.5,
+    "longitude": 102.2,
+    "time": "2026-06-30 16:56:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "泸定桥",
+    "description": "",
+    "latitude": 29.91,
+    "longitude": 102.23,
+    "time": "2026-06-30 17:06:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "四川成都市",
+    "description": "",
+    "latitude": 30.5728,
+    "longitude": 104.0668,
+    "time": "2026-06-30 17:16:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "简阳",
+    "description": "",
+    "latitude": 30.41,
+    "longitude": 104.547,
+    "time": "2026-06-30 17:26:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "资阳",
+    "description": "",
+    "latitude": 30.128,
+    "longitude": 104.627,
+    "time": "2026-06-30 17:36:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "荣昌",
+    "description": "",
+    "latitude": 29.4,
+    "longitude": 105.59,
+    "time": "2026-06-30 17:46:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "永川",
+    "description": "",
+    "latitude": 29.35,
+    "longitude": 105.89,
+    "time": "2026-06-30 17:56:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "重庆",
+    "description": "",
+    "latitude": 29.563,
+    "longitude": 106.551,
+    "time": "2026-06-30 18:06:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "贵州省",
+    "description": "",
+    "latitude": 26.647,
+    "longitude": 106.63,
+    "time": "2026-06-30 18:16:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "遵义",
+    "description": "",
+    "latitude": 27.7254,
+    "longitude": 106.9271,
+    "time": "2026-06-30 18:26:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "贵阳市",
+    "description": "",
+    "latitude": 26.647,
+    "longitude": 106.63,
+    "time": "2026-06-30 18:36:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "云南省",
+    "description": "",
+    "latitude": 25.0389,
+    "longitude": 102.7183,
+    "time": "2026-06-30 18:46:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "昆明市",
+    "description": "",
+    "latitude": 25.0389,
+    "longitude": 102.7183,
+    "time": "2026-06-30 18:56:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "文山",
+    "description": "",
+    "latitude": 23.37,
+    "longitude": 104.24,
+    "time": "2026-06-30 19:06:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "燕山",
+    "description": "",
+    "latitude": 23,
+    "longitude": 105,
+    "time": "2026-06-30 19:16:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "广西",
+    "description": "",
+    "latitude": 22.817,
+    "longitude": 108.366,
+    "time": "2026-06-30 19:26:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "南宁",
+    "description": "",
+    "latitude": 22.817,
+    "longitude": 108.366,
+    "time": "2026-06-30 19:36:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "柳州",
+    "description": "",
+    "latitude": 24.3254,
+    "longitude": 109.415,
+    "time": "2026-06-30 19:46:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "阳朔",
+    "description": "",
+    "latitude": 24.776,
+    "longitude": 110.497,
+    "time": "2026-06-30 19:56:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "桂林市",
+    "description": "",
+    "latitude": 25.2736,
+    "longitude": 110.29,
+    "time": "2026-06-30 20:06:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "湖南省",
+    "description": "",
+    "latitude": 28.112,
+    "longitude": 112.983,
+    "time": "2026-06-30 20:16:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "衡阳",
+    "description": "",
+    "latitude": 26.892,
+    "longitude": 112.572,
+    "time": "2026-06-30 20:26:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "株洲",
+    "description": "",
+    "latitude": 27.827,
+    "longitude": 113.134,
+    "time": "2026-06-30 20:36:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "长沙",
+    "description": "",
+    "latitude": 28.2282,
+    "longitude": 112.9388,
+    "time": "2026-06-30 20:46:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "湖北省",
+    "description": "",
+    "latitude": 30.5928,
+    "longitude": 114.3055,
+    "time": "2026-06-30 20:56:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "沙市",
+    "description": "",
+    "latitude": 30.31,
+    "longitude": 112.24,
+    "time": "2026-06-30 21:06:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "汉阳",
+    "description": "",
+    "latitude": 30.553,
+    "longitude": 114.22,
+    "time": "2026-06-30 21:16:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "汉口",
+    "description": "",
+    "latitude": 30.58,
+    "longitude": 114.27,
+    "time": "2026-06-30 21:26:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "武胜关",
+    "description": "",
+    "latitude": 31.6,
+    "longitude": 114,
+    "time": "2026-06-30 21:36:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "河南",
+    "description": "",
+    "latitude": 34.75,
+    "longitude": 113.66,
+    "time": "2026-06-30 21:46:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "孝感",
+    "description": "",
+    "latitude": 30.917,
+    "longitude": 113.91,
+    "time": "2026-06-30 21:56:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "信阳",
+    "description": "",
+    "latitude": 32.147,
+    "longitude": 114.092,
+    "time": "2026-06-30 22:06:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "驻马店",
+    "description": "",
+    "latitude": 33.01,
+    "longitude": 114.03,
+    "time": "2026-06-30 22:16:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "郾城",
+    "description": "",
+    "latitude": 33.59,
+    "longitude": 114,
+    "time": "2026-06-30 22:26:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "许昌",
+    "description": "",
+    "latitude": 34.025,
+    "longitude": 113.852,
+    "time": "2026-06-30 22:36:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "郑州",
+    "description": "",
+    "latitude": 34.7473,
+    "longitude": 113.6249,
+    "time": "2026-06-30 22:46:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "开封",
+    "description": "",
+    "latitude": 34.7973,
+    "longitude": 114.3073,
+    "time": "2026-06-30 22:56:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "洛阳",
+    "description": "",
+    "latitude": 34.6181,
+    "longitude": 112.4536,
+    "time": "2026-06-30 23:06:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "三门峡",
+    "description": "",
+    "latitude": 34.77,
+    "longitude": 111.21,
+    "time": "2026-06-30 23:16:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "陕西",
+    "description": "",
+    "latitude": 34.2583,
+    "longitude": 108.9286,
+    "time": "2026-06-30 23:26:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "灵宝",
+    "description": "",
+    "latitude": 34.52,
+    "longitude": 110.86,
+    "time": "2026-06-30 23:36:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "潼关",
+    "description": "",
+    "latitude": 34.54,
+    "longitude": 110.25,
+    "time": "2026-06-30 23:46:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "华阴县",
+    "description": "",
+    "latitude": 34.56,
+    "longitude": 110.08,
+    "time": "2026-06-30 23:56:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "西安",
+    "description": "",
+    "latitude": 34.3416,
+    "longitude": 108.9398,
+    "time": "2026-07-01 00:06:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "咸阳",
+    "description": "",
+    "latitude": 34.33,
+    "longitude": 108.71,
+    "time": "2026-07-01 00:16:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "岳县",
+    "description": "",
+    "latitude": 35,
+    "longitude": 109,
+    "time": "2026-07-01 00:26:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "延安",
+    "description": "",
+    "latitude": 36.5852,
+    "longitude": 109.49,
+    "time": "2026-07-01 00:36:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "龙门",
+    "description": "",
+    "latitude": 35.6,
+    "longitude": 110.5,
+    "time": "2026-07-01 00:46:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "黄河",
+    "description": "",
+    "latitude": 35.5,
+    "longitude": 110.5,
+    "time": "2026-07-01 00:56:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "山西省",
+    "description": "",
+    "latitude": 37.8735,
+    "longitude": 112.563,
+    "time": "2026-07-01 01:06:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "榆次县",
+    "description": "",
+    "latitude": 37.68,
+    "longitude": 112.7,
+    "time": "2026-07-01 01:16:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "太原市",
+    "description": "",
+    "latitude": 37.8735,
+    "longitude": 112.563,
+    "time": "2026-07-01 01:26:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "寿阳",
+    "description": "",
+    "latitude": 37.89,
+    "longitude": 113.18,
+    "time": "2026-07-01 01:36:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "平定州",
+    "description": "",
+    "latitude": 37.8,
+    "longitude": 113.62,
+    "time": "2026-07-01 01:46:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "阳泉",
+    "description": "",
+    "latitude": 37.856,
+    "longitude": 113.58,
+    "time": "2026-07-01 01:56:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "井陉",
+    "description": "",
+    "latitude": 38.03,
+    "longitude": 114.14,
+    "time": "2026-07-01 02:06:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "河北",
+    "description": "",
+    "latitude": 38.0428,
+    "longitude": 114.5149,
+    "time": "2026-07-01 02:16:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "石家庄",
+    "description": "",
+    "latitude": 38.0428,
+    "longitude": 114.5149,
+    "time": "2026-07-01 02:26:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "新乐",
+    "description": "",
+    "latitude": 38.34,
+    "longitude": 114.68,
+    "time": "2026-07-01 02:36:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "望都",
+    "description": "",
+    "latitude": 38.71,
+    "longitude": 115.15,
+    "time": "2026-07-01 02:46:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "保定市",
+    "description": "",
+    "latitude": 38.8739,
+    "longitude": 115.47,
+    "time": "2026-07-01 02:56:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "深",
+    "description": "",
+    "latitude": 38,
+    "longitude": 115.5,
+    "time": "2026-07-01 03:06:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "武",
+    "description": "",
+    "latitude": 38,
+    "longitude": 115.8,
+    "time": "2026-07-01 03:16:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "饶",
+    "description": "",
+    "latitude": 38.23,
+    "longitude": 115.72,
+    "time": "2026-07-01 03:26:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "安",
+    "description": "",
+    "latitude": 38,
+    "longitude": 116,
+    "time": "2026-07-01 03:36:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "河间",
+    "description": "",
+    "latitude": 38.44,
+    "longitude": 116.09,
+    "time": "2026-07-01 03:46:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "沧州",
+    "description": "",
+    "latitude": 38.3039,
+    "longitude": 116.8575,
+    "time": "2026-07-01 03:56:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "南皮",
+    "description": "",
+    "latitude": 38.03,
+    "longitude": 116.7,
+    "time": "2026-07-01 04:06:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "东光",
+    "description": "",
+    "latitude": 37.88,
+    "longitude": 116.54,
+    "time": "2026-07-01 04:16:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "德州",
+    "description": "",
+    "latitude": 37.4539,
+    "longitude": 116.3594,
+    "time": "2026-07-01 04:26:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "平原",
+    "description": "",
+    "latitude": 37.16,
+    "longitude": 116.43,
+    "time": "2026-07-01 04:36:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "禹城",
+    "description": "",
+    "latitude": 36.93,
+    "longitude": 116.63,
+    "time": "2026-07-01 04:46:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "山东",
+    "description": "",
+    "latitude": 36.651,
+    "longitude": 116.99,
+    "time": "2026-07-01 04:56:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "济南市",
+    "description": "",
+    "latitude": 36.651,
+    "longitude": 116.99,
+    "time": "2026-07-01 05:06:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "党家庄",
+    "description": "",
+    "latitude": 36.62,
+    "longitude": 116.93,
+    "time": "2026-07-01 05:16:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "张夏",
+    "description": "",
+    "latitude": 36.45,
+    "longitude": 116.88,
+    "time": "2026-07-01 05:26:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "万德",
+    "description": "",
+    "latitude": 36.35,
+    "longitude": 116.9,
+    "time": "2026-07-01 05:36:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "界首",
+    "description": "",
+    "latitude": 35.96,
+    "longitude": 116.9,
+    "time": "2026-07-01 05:46:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "泰安",
+    "description": "",
+    "latitude": 36.2,
+    "longitude": 117.12,
+    "time": "2026-07-01 05:56:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "东北坡",
+    "description": "",
+    "latitude": 36,
+    "longitude": 117,
+    "time": "2026-07-01 06:06:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "大汶口",
+    "description": "",
+    "latitude": 35.95,
+    "longitude": 117.05,
+    "time": "2026-07-01 06:16:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "吴村",
+    "description": "",
+    "latitude": 35.8,
+    "longitude": 116.99,
+    "time": "2026-07-01 06:26:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "曲阜",
+    "description": "",
+    "latitude": 35.592,
+    "longitude": 116.986,
+    "time": "2026-07-01 06:36:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "兖州",
+    "description": "",
+    "latitude": 35.56,
+    "longitude": 116.83,
+    "time": "2026-07-01 06:46:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "固镇",
+    "description": "",
+    "latitude": 33.31,
+    "longitude": 117.31,
+    "time": "2026-07-01 06:56:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "新桥",
+    "description": "",
+    "latitude": 33,
+    "longitude": 117.5,
+    "time": "2026-07-01 07:06:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "曹老集",
+    "description": "",
+    "latitude": 33,
+    "longitude": 117.35,
+    "time": "2026-07-01 07:16:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "蚌埠",
+    "description": "",
+    "latitude": 32.918,
+    "longitude": 117.389,
+    "time": "2026-07-01 07:26:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "门台子",
+    "description": "",
+    "latitude": 32.85,
+    "longitude": 117.45,
+    "time": "2026-07-01 07:36:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "白关",
+    "description": "",
+    "latitude": 32.5,
+    "longitude": 117.8,
+    "time": "2026-07-01 07:46:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "小溪河",
+    "description": "",
+    "latitude": 32.8,
+    "longitude": 117.7,
+    "time": "2026-07-01 07:56:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "石门山",
+    "description": "",
+    "latitude": 32.65,
+    "longitude": 118,
+    "time": "2026-07-01 08:06:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "张八岭",
+    "description": "",
+    "latitude": 32.5,
+    "longitude": 118.15,
+    "time": "2026-07-01 08:16:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "担子街",
+    "description": "",
+    "latitude": 32.3,
+    "longitude": 118.3,
+    "time": "2026-07-01 08:26:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "花旗营",
+    "description": "",
+    "latitude": 32.15,
+    "longitude": 118.6,
+    "time": "2026-07-01 08:36:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "浦口",
+    "description": "",
+    "latitude": 32.06,
+    "longitude": 118.72,
+    "time": "2026-07-01 08:46:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "南京",
+    "description": "",
+    "latitude": 32.0603,
+    "longitude": 118.7969,
+    "time": "2026-07-01 08:56:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "龙潭",
+    "description": "",
+    "latitude": 32.15,
+    "longitude": 119,
+    "time": "2026-07-01 09:06:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "下蜀",
+    "description": "",
+    "latitude": 32.17,
+    "longitude": 119.18,
+    "time": "2026-07-01 09:16:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "镇江",
+    "description": "",
+    "latitude": 32.1878,
+    "longitude": 119.4538,
+    "time": "2026-07-01 09:26:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "昆山",
+    "description": "",
+    "latitude": 31.382,
+    "longitude": 120.982,
+    "time": "2026-07-01 09:36:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "陆家滨",
+    "description": "",
+    "latitude": 31.35,
+    "longitude": 121.05,
+    "time": "2026-07-01 09:46:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "无锡",
+    "description": "",
+    "latitude": 31.53,
+    "longitude": 120.312,
+    "time": "2026-07-01 09:56:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "苏州",
+    "description": "",
+    "latitude": 31.299,
+    "longitude": 120.585,
+    "time": "2026-07-01 10:06:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "上海",
+    "description": "",
+    "latitude": 31.2304,
+    "longitude": 121.4737,
+    "time": "2026-07-01 10:16:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "松江",
+    "description": "",
+    "latitude": 31.02,
+    "longitude": 121.23,
+    "time": "2026-07-01 10:26:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "浙江",
+    "description": "",
+    "latitude": 30.2741,
+    "longitude": 120.1551,
+    "time": "2026-07-01 10:36:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "嘉兴",
+    "description": "",
+    "latitude": 30.771,
+    "longitude": 120.755,
+    "time": "2026-07-01 10:46:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "绍兴",
+    "description": "",
+    "latitude": 30.03,
+    "longitude": 120.58,
+    "time": "2026-07-01 10:56:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "杭州",
+    "description": "",
+    "latitude": 30.2741,
+    "longitude": 120.1551,
+    "time": "2026-07-01 11:06:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "金华",
+    "description": "",
+    "latitude": 29.079,
+    "longitude": 119.647,
+    "time": "2026-07-01 11:16:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "江西",
+    "description": "",
+    "latitude": 28.676,
+    "longitude": 115.893,
+    "time": "2026-07-01 11:26:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "永丰",
+    "description": "",
+    "latitude": 27.32,
+    "longitude": 115.43,
+    "time": "2026-07-01 11:36:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "瑞金",
+    "description": "",
+    "latitude": 25.88,
+    "longitude": 116.03,
+    "time": "2026-07-01 11:46:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "福建",
+    "description": "",
+    "latitude": 26.074,
+    "longitude": 119.296,
+    "time": "2026-07-01 11:56:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "青州",
+    "description": "",
+    "latitude": 26,
+    "longitude": 118.5,
+    "time": "2026-07-01 12:06:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "连城",
+    "description": "",
+    "latitude": 25.71,
+    "longitude": 116.75,
+    "time": "2026-07-01 12:16:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "三元",
+    "description": "",
+    "latitude": 26.25,
+    "longitude": 117.6,
+    "time": "2026-07-01 12:26:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "南平",
+    "description": "",
+    "latitude": 26.643,
+    "longitude": 118.178,
+    "time": "2026-07-01 12:36:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "福州",
+    "description": "",
+    "latitude": 26.074,
+    "longitude": 119.296,
+    "time": "2026-07-01 12:46:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "泉洲",
+    "description": "",
+    "latitude": 24.874,
+    "longitude": 118.675,
+    "time": "2026-07-01 12:56:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "金门",
+    "description": "",
+    "latitude": 24.436,
+    "longitude": 118.318,
+    "time": "2026-07-01 13:06:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "厦门",
+    "description": "",
+    "latitude": 24.4798,
+    "longitude": 118.0895,
+    "time": "2026-07-01 13:16:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "奔山口",
+    "description": "",
+    "latitude": 23.5,
+    "longitude": 116.5,
+    "time": "2026-07-01 13:26:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "广东省",
+    "description": "",
+    "latitude": 23.13,
+    "longitude": 113.26,
+    "time": "2026-07-01 13:36:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "广州",
+    "description": "",
+    "latitude": 23.1291,
+    "longitude": 113.2644,
+    "time": "2026-07-01 13:46:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "雷洲",
+    "description": "",
+    "latitude": 20.9,
+    "longitude": 110.08,
+    "time": "2026-07-01 13:56:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "海南岛",
+    "description": "",
+    "latitude": 20.02,
+    "longitude": 110.35,
+    "time": "2026-07-01 14:06:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "九龙",
+    "description": "",
+    "latitude": 22.3193,
+    "longitude": 114.1694,
+    "time": "2026-07-01 14:16:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "香港",
+    "description": "",
+    "latitude": 22.3193,
+    "longitude": 114.1694,
+    "time": "2026-07-01 14:26:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "越南",
+    "description": "",
+    "latitude": 21.0278,
+    "longitude": 105.8342,
+    "time": "2026-07-01 14:36:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "河内",
+    "description": "",
+    "latitude": 21.0278,
+    "longitude": 105.8342,
+    "time": "2026-07-01 14:46:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "老挝",
+    "description": "",
+    "latitude": 17.9757,
+    "longitude": 102.6331,
+    "time": "2026-07-01 14:56:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "万象",
+    "description": "",
+    "latitude": 17.9757,
+    "longitude": 102.6331,
+    "time": "2026-07-01 15:06:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "泰国",
+    "description": "",
+    "latitude": 13.7563,
+    "longitude": 100.5018,
+    "time": "2026-07-01 15:16:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "曼谷",
+    "description": "",
+    "latitude": 13.7563,
+    "longitude": 100.5018,
+    "time": "2026-07-01 15:26:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "缅甸",
+    "description": "",
+    "latitude": 16.8661,
+    "longitude": 96.1951,
+    "time": "2026-07-01 15:36:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "仰光",
+    "description": "",
+    "latitude": 16.8661,
+    "longitude": 96.1951,
+    "time": "2026-07-01 15:46:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "孟加拉",
+    "description": "",
+    "latitude": 23.8103,
+    "longitude": 90.4125,
+    "time": "2026-07-01 15:56:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "印度",
+    "description": "",
+    "latitude": 22.5726,
+    "longitude": 88.3639,
+    "time": "2026-07-01 16:06:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "加尔哥达",
+    "description": "",
+    "latitude": 22.5726,
+    "longitude": 88.3639,
+    "time": "2026-07-01 16:16:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "孟买",
+    "description": "",
+    "latitude": 19.076,
+    "longitude": 72.8777,
+    "time": "2026-07-01 16:26:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "新德里",
+    "description": "",
+    "latitude": 28.6139,
+    "longitude": 77.209,
+    "time": "2026-07-01 16:36:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "巴基斯坦",
+    "description": "",
+    "latitude": 33.6844,
+    "longitude": 73.0479,
+    "time": "2026-07-01 16:46:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "阿富汗",
+    "description": "",
+    "latitude": 34.5553,
+    "longitude": 69.2075,
+    "time": "2026-07-01 16:56:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "伊朗",
+    "description": "",
+    "latitude": 35.6892,
+    "longitude": 51.389,
+    "time": "2026-07-01 17:06:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "伊拉克",
+    "description": "",
+    "latitude": 33.3152,
+    "longitude": 44.3661,
+    "time": "2026-07-01 17:16:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "叙利亚",
+    "description": "",
+    "latitude": 33.5138,
+    "longitude": 36.2765,
+    "time": "2026-07-01 17:26:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "黎巴嫩",
+    "description": "",
+    "latitude": 33.8547,
+    "longitude": 35.8623,
+    "time": "2026-07-01 17:36:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "土耳其",
+    "description": "",
+    "latitude": 39.9334,
+    "longitude": 32.8597,
+    "time": "2026-07-01 17:46:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "安卡拉",
+    "description": "",
+    "latitude": 39.9334,
+    "longitude": 32.8597,
+    "time": "2026-07-01 17:56:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "黑海",
+    "description": "",
+    "latitude": 43,
+    "longitude": 35,
+    "time": "2026-07-01 18:06:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "苏联",
+    "description": "",
+    "latitude": 55.7558,
+    "longitude": 37.6173,
+    "time": "2026-07-01 18:16:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "乌克兰",
+    "description": "",
+    "latitude": 50.4501,
+    "longitude": 30.5234,
+    "time": "2026-07-01 18:26:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "斯大林格勒",
+    "description": "",
+    "latitude": 48.708,
+    "longitude": 44.5133,
+    "time": "2026-07-01 18:36:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "列宁格勒",
+    "description": "",
+    "latitude": 59.9343,
+    "longitude": 30.3351,
+    "time": "2026-07-01 18:46:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "莫斯科",
+    "description": "",
+    "latitude": 55.7558,
+    "longitude": 37.6173,
+    "time": "2026-07-01 18:56:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "爱沙尼亚",
+    "description": "",
+    "latitude": 59.437,
+    "longitude": 24.7536,
+    "time": "2026-07-01 19:06:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "拉脱维亚",
+    "description": "",
+    "latitude": 56.9496,
+    "longitude": 24.1059,
+    "time": "2026-07-01 19:16:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "立陶宛",
+    "description": "",
+    "latitude": 54.6872,
+    "longitude": 25.2797,
+    "time": "2026-07-01 19:26:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "波罗地海",
+    "description": "",
+    "latitude": 56,
+    "longitude": 21,
+    "time": "2026-07-01 19:36:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "芬兰",
+    "description": "",
+    "latitude": 60.1699,
+    "longitude": 24.9384,
+    "time": "2026-07-01 19:46:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "瑞典",
+    "description": "",
+    "latitude": 59.3293,
+    "longitude": 18.0686,
+    "time": "2026-07-01 19:56:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "斯德哥尔摩",
+    "description": "",
+    "latitude": 59.3293,
+    "longitude": 18.0686,
+    "time": "2026-07-01 20:06:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "挪威",
+    "description": "",
+    "latitude": 59.9139,
+    "longitude": 10.7522,
+    "time": "2026-07-01 20:16:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "丹麦",
+    "description": "",
+    "latitude": 55.6761,
+    "longitude": 12.5683,
+    "time": "2026-07-01 20:26:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "德国",
+    "description": "",
+    "latitude": 52.52,
+    "longitude": 13.405,
+    "time": "2026-07-01 20:36:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "柏林",
+    "description": "",
+    "latitude": 52.52,
+    "longitude": 13.405,
+    "time": "2026-07-01 20:46:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "波兰",
+    "description": "",
+    "latitude": 52.2297,
+    "longitude": 21.0122,
+    "time": "2026-07-01 20:56:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "华沙",
+    "description": "",
+    "latitude": 52.2297,
+    "longitude": 21.0122,
+    "time": "2026-07-01 21:06:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "捷克斯洛伐克",
+    "description": "",
+    "latitude": 50.0755,
+    "longitude": 14.4378,
+    "time": "2026-07-01 21:16:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "匈牙利",
+    "description": "",
+    "latitude": 47.4979,
+    "longitude": 19.0402,
+    "time": "2026-07-01 21:26:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "布达佩斯",
+    "description": "",
+    "latitude": 47.4979,
+    "longitude": 19.0402,
+    "time": "2026-07-01 21:36:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "罗马尼亚",
+    "description": "",
+    "latitude": 44.4268,
+    "longitude": 26.1025,
+    "time": "2026-07-01 21:46:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "保加利亚",
+    "description": "",
+    "latitude": 42.6977,
+    "longitude": 23.3219,
+    "time": "2026-07-01 21:56:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "索非亚",
+    "description": "",
+    "latitude": 42.6977,
+    "longitude": 23.3219,
+    "time": "2026-07-01 22:06:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "希腊",
+    "description": "",
+    "latitude": 37.9838,
+    "longitude": 23.7275,
+    "time": "2026-07-01 22:16:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "阿尔巴尼亚",
+    "description": "",
+    "latitude": 41.3275,
+    "longitude": 19.8187,
+    "time": "2026-07-01 22:26:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "南斯拉夫",
+    "description": "",
+    "latitude": 44.7866,
+    "longitude": 20.4489,
+    "time": "2026-07-01 22:36:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "意大利",
+    "description": "",
+    "latitude": 41.9028,
+    "longitude": 12.4964,
+    "time": "2026-07-01 22:46:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "瑞士",
+    "description": "",
+    "latitude": 46.948,
+    "longitude": 7.4474,
+    "time": "2026-07-01 22:56:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "瑞马",
+    "description": "",
+    "latitude": 46.2,
+    "longitude": 6.15,
+    "time": "2026-07-01 23:06:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "法国",
+    "description": "",
+    "latitude": 48.8566,
+    "longitude": 2.3522,
+    "time": "2026-07-01 23:16:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "巴黎",
+    "description": "",
+    "latitude": 48.8566,
+    "longitude": 2.3522,
+    "time": "2026-07-01 23:26:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "马赛",
+    "description": "",
+    "latitude": 43.2965,
+    "longitude": 5.3698,
+    "time": "2026-07-01 23:36:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "地中海",
+    "description": "",
+    "latitude": 39,
+    "longitude": 5,
+    "time": "2026-07-01 23:46:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "直布罗陀",
+    "description": "",
+    "latitude": 36.14,
+    "longitude": -5.35,
+    "time": "2026-07-01 23:56:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "葡萄牙",
+    "description": "",
+    "latitude": 38.7223,
+    "longitude": -9.1393,
+    "time": "2026-07-02 00:06:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "西班牙",
+    "description": "",
+    "latitude": 40.4168,
+    "longitude": -3.7038,
+    "time": "2026-07-02 00:16:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "马德里",
+    "description": "",
+    "latitude": 40.4168,
+    "longitude": -3.7038,
+    "time": "2026-07-02 00:26:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "英吉利海峡",
+    "description": "",
+    "latitude": 50,
+    "longitude": -2,
+    "time": "2026-07-02 00:36:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "伦敦",
+    "description": "",
+    "latitude": 51.5074,
+    "longitude": -0.1278,
+    "time": "2026-07-02 00:46:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "英格兰",
+    "description": "",
+    "latitude": 51.5074,
+    "longitude": -0.1278,
+    "time": "2026-07-02 00:56:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "苏格兰",
+    "description": "",
+    "latitude": 55.9533,
+    "longitude": -3.1883,
+    "time": "2026-07-02 01:06:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "爱尔兰",
+    "description": "",
+    "latitude": 53.3498,
+    "longitude": -6.2603,
+    "time": "2026-07-02 01:16:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "冰岛",
+    "description": "",
+    "latitude": 64.1466,
+    "longitude": -21.9426,
+    "time": "2026-07-02 01:26:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "美洲",
+    "description": "",
+    "latitude": 45.4215,
+    "longitude": -75.6972,
+    "time": "2026-07-02 01:36:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "加拿大",
+    "description": "",
+    "latitude": 45.4215,
+    "longitude": -75.6972,
+    "time": "2026-07-02 01:46:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "魁北克",
+    "description": "",
+    "latitude": 46.8139,
+    "longitude": -71.208,
+    "time": "2026-07-02 01:56:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "纽芬兰",
+    "description": "",
+    "latitude": 47.5605,
+    "longitude": -52.7128,
+    "time": "2026-07-02 02:06:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "波士顿",
+    "description": "",
+    "latitude": 42.3601,
+    "longitude": -71.0589,
+    "time": "2026-07-02 02:16:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "纽约",
+    "description": "",
+    "latitude": 40.7128,
+    "longitude": -74.006,
+    "time": "2026-07-02 02:26:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "华盛顿",
+    "description": "",
+    "latitude": 38.9072,
+    "longitude": -77.0369,
+    "time": "2026-07-02 02:36:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "芝加哥",
+    "description": "",
+    "latitude": 41.8781,
+    "longitude": -87.6298,
+    "time": "2026-07-02 02:46:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "旧金山",
+    "description": "",
+    "latitude": 37.7749,
+    "longitude": -122.4194,
+    "time": "2026-07-02 02:56:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "墨西哥",
+    "description": "",
+    "latitude": 19.4326,
+    "longitude": -99.1332,
+    "time": "2026-07-02 03:06:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "中亚美利加",
+    "description": "",
+    "latitude": 15,
+    "longitude": -90,
+    "time": "2026-07-02 03:16:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "危地马拉",
+    "description": "",
+    "latitude": 14.6349,
+    "longitude": -90.5069,
+    "time": "2026-07-02 03:26:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "尼加拉瓜",
+    "description": "",
+    "latitude": 12.1149,
+    "longitude": -86.2362,
+    "time": "2026-07-02 03:36:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "厄瓜多尔",
+    "description": "",
+    "latitude": -0.2299,
+    "longitude": -78.5249,
+    "time": "2026-07-02 03:46:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "哥伦比亚",
+    "description": "",
+    "latitude": 4.711,
+    "longitude": -74.0721,
+    "time": "2026-07-02 03:56:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "玻利维亚",
+    "description": "",
+    "latitude": -16.5,
+    "longitude": -68.15,
+    "time": "2026-07-02 04:06:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "维多利亚",
+    "description": "",
+    "latitude": 48.4284,
+    "longitude": -123.3656,
+    "time": "2026-07-02 04:16:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "圭亚那",
+    "description": "",
+    "latitude": 6.8013,
+    "longitude": -58.1551,
+    "time": "2026-07-02 04:26:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "巴西",
+    "description": "",
+    "latitude": -23.5505,
+    "longitude": -46.6333,
+    "time": "2026-07-02 04:36:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "秘鲁",
+    "description": "",
+    "latitude": -12.0464,
+    "longitude": -77.0428,
+    "time": "2026-07-02 04:46:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "乌拉圭",
+    "description": "",
+    "latitude": -34.9015,
+    "longitude": -56.1645,
+    "time": "2026-07-02 04:56:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "阿根廷",
+    "description": "",
+    "latitude": -34.6037,
+    "longitude": -58.3816,
+    "time": "2026-07-02 05:06:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "布宜诺斯艾利斯",
+    "description": "",
+    "latitude": -34.6037,
+    "longitude": -58.3816,
+    "time": "2026-07-02 05:16:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "智利",
+    "description": "",
+    "latitude": -33.4489,
+    "longitude": -70.6693,
+    "time": "2026-07-02 05:26:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "圣地亚哥",
+    "description": "",
+    "latitude": -33.4489,
+    "longitude": -70.6693,
+    "time": "2026-07-02 05:36:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "麦哲伦",
+    "description": "",
+    "latitude": -53,
+    "longitude": -71,
+    "time": "2026-07-02 05:46:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "澳大利亚",
+    "description": "",
+    "latitude": -37.8136,
+    "longitude": 144.9631,
+    "time": "2026-07-02 05:56:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "摩尔本",
+    "description": "",
+    "latitude": -37.8136,
+    "longitude": 144.9631,
+    "time": "2026-07-02 06:06:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "大洋州",
+    "description": "",
+    "latitude": -15,
+    "longitude": 140,
+    "time": "2026-07-02 06:16:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "突尼斯",
+    "description": "",
+    "latitude": 36.8065,
+    "longitude": 10.1815,
+    "time": "2026-07-02 06:26:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "摩洛哥",
+    "description": "",
+    "latitude": 34.0209,
+    "longitude": -6.8416,
+    "time": "2026-07-02 06:36:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "阿尔及利亚",
+    "description": "",
+    "latitude": 36.7538,
+    "longitude": 3.0588,
+    "time": "2026-07-02 06:46:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "利比亚",
+    "description": "",
+    "latitude": 32.8872,
+    "longitude": 13.1913,
+    "time": "2026-07-02 06:56:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "埃及",
+    "description": "",
+    "latitude": 30.0444,
+    "longitude": 31.2357,
+    "time": "2026-07-02 07:06:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "苏丹",
+    "description": "",
+    "latitude": 15.5007,
+    "longitude": 32.5599,
+    "time": "2026-07-02 07:16:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "埃塞俄比亚",
+    "description": "",
+    "latitude": 9.032,
+    "longitude": 38.7469,
+    "time": "2026-07-02 07:26:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "莫桑比给",
+    "description": "",
+    "latitude": -25.9653,
+    "longitude": 32.5832,
+    "time": "2026-07-02 07:36:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "马达加斯加",
+    "description": "",
+    "latitude": -18.8792,
+    "longitude": 47.5079,
+    "time": "2026-07-02 07:46:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "南洋群岛",
+    "description": "",
+    "latitude": -5,
+    "longitude": 110,
+    "time": "2026-07-02 07:56:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "苏门达腊",
+    "description": "",
+    "latitude": 0,
+    "longitude": 101,
+    "time": "2026-07-02 08:06:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "爪洼",
+    "description": "",
+    "latitude": -7,
+    "longitude": 110,
+    "time": "2026-07-02 08:16:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "西里安",
+    "description": "",
+    "latitude": -5,
+    "longitude": 120,
+    "time": "2026-07-02 08:26:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "马来西亚",
+    "description": "",
+    "latitude": 3.139,
+    "longitude": 101.6869,
+    "time": "2026-07-02 08:36:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "菲律宾",
+    "description": "",
+    "latitude": 14.5995,
+    "longitude": 120.9842,
+    "time": "2026-07-02 08:46:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "马尼拉",
+    "description": "",
+    "latitude": 14.5995,
+    "longitude": 120.9842,
+    "time": "2026-07-02 08:56:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "吕宋",
+    "description": "",
+    "latitude": 15,
+    "longitude": 121,
+    "time": "2026-07-02 09:06:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "日本",
+    "description": "",
+    "latitude": 35.6762,
+    "longitude": 139.6503,
+    "time": "2026-07-02 09:16:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "九州",
+    "description": "",
+    "latitude": 33,
+    "longitude": 131,
+    "time": "2026-07-02 09:26:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "门次",
+    "description": "",
+    "latitude": 32.96,
+    "longitude": 129.64,
+    "time": "2026-07-02 09:36:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "下关",
+    "description": "",
+    "latitude": 33.95,
+    "longitude": 130.94,
+    "time": "2026-07-02 09:46:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "长崎",
+    "description": "",
+    "latitude": 32.7503,
+    "longitude": 129.8777,
+    "time": "2026-07-02 09:56:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "广岛",
+    "description": "",
+    "latitude": 34.3853,
+    "longitude": 132.4553,
+    "time": "2026-07-02 10:06:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "东京",
+    "description": "",
+    "latitude": 35.6762,
+    "longitude": 139.6503,
+    "time": "2026-07-02 10:16:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "大阪",
+    "description": "",
+    "latitude": 34.6937,
+    "longitude": 135.5023,
+    "time": "2026-07-02 10:26:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "名古屋",
+    "description": "",
+    "latitude": 35.1815,
+    "longitude": 136.9066,
+    "time": "2026-07-02 10:36:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "北海",
+    "description": "",
+    "latitude": 43,
+    "longitude": 142,
+    "time": "2026-07-02 10:46:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "千岛",
+    "description": "",
+    "latitude": 46,
+    "longitude": 150,
+    "time": "2026-07-02 10:56:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "库页岛",
+    "description": "",
+    "latitude": 50,
+    "longitude": 143,
+    "time": "2026-07-02 11:06:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "勘察加半岛",
+    "description": "",
+    "latitude": 56,
+    "longitude": 160,
+    "time": "2026-07-02 11:16:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "日本海",
+    "description": "",
+    "latitude": 40,
+    "longitude": 135,
+    "time": "2026-07-02 11:26:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "朝鲜",
+    "description": "",
+    "latitude": 39.0194,
+    "longitude": 125.7547,
+    "time": "2026-07-02 11:36:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "釜山",
+    "description": "",
+    "latitude": 35.1796,
+    "longitude": 129.0756,
+    "time": "2026-07-02 11:46:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "大邱",
+    "description": "",
+    "latitude": 35.8714,
+    "longitude": 128.6014,
+    "time": "2026-07-02 11:56:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "汉城",
+    "description": "",
+    "latitude": 37.5665,
+    "longitude": 126.978,
+    "time": "2026-07-02 12:06:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "平壤",
+    "description": "",
+    "latitude": 39.0194,
+    "longitude": 125.7547,
+    "time": "2026-07-02 12:16:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "新义洲",
+    "description": "",
+    "latitude": 40.1,
+    "longitude": 124.4,
+    "time": "2026-07-02 12:26:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "鸭绿江",
+    "description": "",
+    "latitude": 40.1,
+    "longitude": 124.4,
+    "time": "2026-07-02 12:36:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "丹东",
+    "description": "",
+    "latitude": 40.1294,
+    "longitude": 124.383,
+    "time": "2026-07-02 12:46:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "通化",
+    "description": "",
+    "latitude": 41.7283,
+    "longitude": 125.9429,
+    "time": "2026-07-02 12:56:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "梅河口",
+    "description": "",
+    "latitude": 42.53,
+    "longitude": 129.13,
+    "time": "2026-07-02 13:06:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "吉林省",
+    "description": "",
+    "latitude": 43.8962,
+    "longitude": 125.3256,
+    "time": "2026-07-02 13:16:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "长春市",
+    "description": "",
+    "latitude": 43.8962,
+    "longitude": 125.3256,
+    "time": "2026-07-02 13:26:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "延吉",
+    "description": "",
+    "latitude": 42.9067,
+    "longitude": 129.511,
+    "time": "2026-07-02 13:36:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "双河镇",
+    "description": "",
+    "latitude": 43.3,
+    "longitude": 129,
+    "time": "2026-07-02 13:46:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "宁安",
+    "description": "",
+    "latitude": 44.34,
+    "longitude": 129.47,
+    "time": "2026-07-02 13:56:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "牡丹江",
+    "description": "",
+    "latitude": 44.5517,
+    "longitude": 129.6326,
+    "time": "2026-07-02 14:06:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "林口",
+    "description": "",
+    "latitude": 45.286,
+    "longitude": 130.28,
+    "time": "2026-07-02 14:16:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "佳木斯",
+    "description": "",
+    "latitude": 46.7997,
+    "longitude": 130.37,
+    "time": "2026-07-02 14:26:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "木兰",
+    "description": "",
+    "latitude": 45.95,
+    "longitude": 128.04,
+    "time": "2026-07-02 14:36:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "巴页",
+    "description": "",
+    "latitude": 46,
+    "longitude": 127,
+    "time": "2026-07-02 14:46:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "哈尔滨",
+    "description": "",
+    "latitude": 45.8028,
+    "longitude": 126.538,
+    "time": "2026-07-02 14:56:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "齐齐哈尔",
+    "description": "",
+    "latitude": 47.3394,
+    "longitude": 123.9637,
+    "time": "2026-07-02 15:06:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "内蒙古",
+    "description": "",
+    "latitude": 49.2,
+    "longitude": 119.7,
+    "time": "2026-07-02 15:16:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "巴克图",
+    "description": "",
+    "latitude": 46,
+    "longitude": 124,
+    "time": "2026-07-02 15:26:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "海拉尔",
+    "description": "",
+    "latitude": 49.2,
+    "longitude": 119.7,
+    "time": "2026-07-02 15:36:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "满洲里",
+    "description": "",
+    "latitude": 49.59,
+    "longitude": 117.43,
+    "time": "2026-07-02 15:46:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "呼伦贝尔",
+    "description": "",
+    "latitude": 49.2,
+    "longitude": 119.7,
+    "time": "2026-07-02 15:56:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "阿里山",
+    "description": "",
+    "latitude": 49,
+    "longitude": 120,
+    "time": "2026-07-02 16:06:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "乌兰浩特",
+    "description": "",
+    "latitude": 46.0752,
+    "longitude": 122.0636,
+    "time": "2026-07-02 16:16:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "开源",
+    "description": "",
+    "latitude": 42.546,
+    "longitude": 124.038,
+    "time": "2026-07-02 16:26:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "铁岭",
+    "description": "",
+    "latitude": 42.286,
+    "longitude": 123.84,
+    "time": "2026-07-02 16:36:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "乱石山",
+    "description": "",
+    "latitude": 42.2,
+    "longitude": 123.5,
+    "time": "2026-07-02 16:46:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "新城子",
+    "description": "",
+    "latitude": 42.1,
+    "longitude": 123.2,
+    "time": "2026-07-02 16:56:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "文官屯",
+    "description": "",
+    "latitude": 41.9,
+    "longitude": 123.5,
+    "time": "2026-07-02 17:06:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "沈阳",
+    "description": "",
+    "latitude": 41.8057,
+    "longitude": 123.4315,
+    "time": "2026-07-02 17:16:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "皇姑屯",
+    "description": "",
+    "latitude": 41.82,
+    "longitude": 123.4,
+    "time": "2026-07-02 17:26:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "新民县",
+    "description": "",
+    "latitude": 41.99,
+    "longitude": 122.82,
+    "time": "2026-07-02 17:36:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "柳河沟",
+    "description": "",
+    "latitude": 41.6,
+    "longitude": 122.5,
+    "time": "2026-07-02 17:46:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "白旗堡",
+    "description": "",
+    "latitude": 41.5,
+    "longitude": 122.3,
+    "time": "2026-07-02 17:56:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "大虎山",
+    "description": "",
+    "latitude": 41.53,
+    "longitude": 122.13,
+    "time": "2026-07-02 18:06:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "高山子",
+    "description": "",
+    "latitude": 41.42,
+    "longitude": 121.8,
+    "time": "2026-07-02 18:16:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "青堆子",
+    "description": "",
+    "latitude": 41.3,
+    "longitude": 121.6,
+    "time": "2026-07-02 18:26:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "赵家屯",
+    "description": "",
+    "latitude": 41.2,
+    "longitude": 121.4,
+    "time": "2026-07-02 18:36:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "沟帮子",
+    "description": "",
+    "latitude": 41.18,
+    "longitude": 121.77,
+    "time": "2026-07-02 18:46:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "大凌河",
+    "description": "",
+    "latitude": 41.12,
+    "longitude": 121.38,
+    "time": "2026-07-02 18:56:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "双羊店",
+    "description": "",
+    "latitude": 41.1,
+    "longitude": 121.2,
+    "time": "2026-07-02 19:06:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "锦州",
+    "description": "",
+    "latitude": 41.0952,
+    "longitude": 121.127,
+    "time": "2026-07-02 19:16:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "女儿河",
+    "description": "",
+    "latitude": 41.08,
+    "longitude": 121.04,
+    "time": "2026-07-02 19:26:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "高桥",
+    "description": "",
+    "latitude": 40.99,
+    "longitude": 120.9,
+    "time": "2026-07-02 19:36:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "塔山",
+    "description": "",
+    "latitude": 40.9,
+    "longitude": 120.87,
+    "time": "2026-07-02 19:46:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "韩家沟",
+    "description": "",
+    "latitude": 40.85,
+    "longitude": 120.9,
+    "time": "2026-07-02 19:56:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "兴城",
+    "description": "",
+    "latitude": 40.6196,
+    "longitude": 120.729,
+    "time": "2026-07-02 20:06:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "白庙",
+    "description": "",
+    "latitude": 40.5,
+    "longitude": 120.7,
+    "time": "2026-07-02 20:16:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "沙后所",
+    "description": "",
+    "latitude": 40.45,
+    "longitude": 120.58,
+    "time": "2026-07-02 20:26:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "前所",
+    "description": "",
+    "latitude": 40.27,
+    "longitude": 120,
+    "time": "2026-07-02 20:36:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "山海关",
+    "description": "",
+    "latitude": 40.002,
+    "longitude": 119.775,
+    "time": "2026-07-02 20:46:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "秦皇岛",
+    "description": "",
+    "latitude": 39.9334,
+    "longitude": 119.5882,
+    "time": "2026-07-02 20:56:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "北戴河",
+    "description": "",
+    "latitude": 39.835,
+    "longitude": 119.486,
+    "time": "2026-07-02 21:06:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "昌黎县",
+    "description": "",
+    "latitude": 39.71,
+    "longitude": 119.16,
+    "time": "2026-07-02 21:16:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "栾州",
+    "description": "",
+    "latitude": 39.74,
+    "longitude": 118.69,
+    "time": "2026-07-02 21:26:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "古冶",
+    "description": "",
+    "latitude": 39.72,
+    "longitude": 118.44,
+    "time": "2026-07-02 21:36:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "开平",
+    "description": "",
+    "latitude": 39.67,
+    "longitude": 118.26,
+    "time": "2026-07-02 21:46:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "唐山",
+    "description": "",
+    "latitude": 39.6243,
+    "longitude": 118.18,
+    "time": "2026-07-02 21:56:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "芦台",
+    "description": "",
+    "latitude": 39.33,
+    "longitude": 117.75,
+    "time": "2026-07-02 22:06:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "汉沽",
+    "description": "",
+    "latitude": 39.25,
+    "longitude": 117.81,
+    "time": "2026-07-02 22:16:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "塘沽",
+    "description": "",
+    "latitude": 39.017,
+    "longitude": 117.65,
+    "time": "2026-07-02 22:26:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "天津",
+    "description": "",
+    "latitude": 39.0855,
+    "longitude": 117.1992,
+    "time": "2026-07-02 22:36:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "东南角",
+    "description": "",
+    "latitude": 39.13,
+    "longitude": 117.2,
+    "time": "2026-07-02 22:46:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "东门",
+    "description": "",
+    "latitude": 39.14,
+    "longitude": 117.19,
+    "time": "2026-07-02 22:56:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "官银号",
+    "description": "",
+    "latitude": 39.145,
+    "longitude": 117.19,
+    "time": "2026-07-02 23:06:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "北海楼",
+    "description": "",
+    "latitude": 39.145,
+    "longitude": 117.185,
+    "time": "2026-07-02 23:16:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "龟甲胡同",
+    "description": "",
+    "latitude": 39.146,
+    "longitude": 117.18,
+    "time": "2026-07-02 23:26:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "万寿宫",
+    "description": "",
+    "latitude": 39.148,
+    "longitude": 117.178,
+    "time": "2026-07-02 23:36:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "北大关",
+    "description": "",
+    "latitude": 39.15,
+    "longitude": 117.175,
+    "time": "2026-07-02 23:46:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "河北大街",
+    "description": "",
+    "latitude": 39.152,
+    "longitude": 117.17,
+    "time": "2026-07-02 23:56:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "大红桥",
+    "description": "",
+    "latitude": 39.155,
+    "longitude": 117.165,
+    "time": "2026-07-03 00:06:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "西于庄子",
+    "description": "",
+    "latitude": 39.16,
+    "longitude": 117.16,
+    "time": "2026-07-03 00:16:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "丁字沽",
+    "description": "",
+    "latitude": 39.17,
+    "longitude": 117.155,
+    "time": "2026-07-03 00:26:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "南仓",
+    "description": "",
+    "latitude": 39.18,
+    "longitude": 117.15,
+    "time": "2026-07-03 00:36:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "北仓",
+    "description": "",
+    "latitude": 39.19,
+    "longitude": 117.145,
+    "time": "2026-07-03 00:46:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "蒲口",
+    "description": "",
+    "latitude": 39.22,
+    "longitude": 117.14,
+    "time": "2026-07-03 00:56:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "汉沟",
+    "description": "",
+    "latitude": 39.23,
+    "longitude": 117.13,
+    "time": "2026-07-03 01:06:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "桃花口",
+    "description": "",
+    "latitude": 39.25,
+    "longitude": 117.12,
+    "time": "2026-07-03 01:16:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "杨村",
+    "description": "",
+    "latitude": 39.35,
+    "longitude": 117.05,
+    "time": "2026-07-03 01:26:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "蔡村",
+    "description": "",
+    "latitude": 39.42,
+    "longitude": 116.98,
+    "time": "2026-07-03 01:36:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "河西务",
+    "description": "",
+    "latitude": 39.5,
+    "longitude": 116.9,
+    "time": "2026-07-03 01:46:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "安平",
+    "description": "",
+    "latitude": 39.55,
+    "longitude": 116.85,
+    "time": "2026-07-03 01:56:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "码头",
+    "description": "",
+    "latitude": 39.6,
+    "longitude": 116.8,
+    "time": "2026-07-03 02:06:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "张家湾",
+    "description": "",
+    "latitude": 39.65,
+    "longitude": 116.73,
+    "time": "2026-07-03 02:16:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "通县",
+    "description": "",
+    "latitude": 39.7,
+    "longitude": 116.65,
+    "time": "2026-07-03 02:26:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "八里桥",
+    "description": "",
+    "latitude": 39.72,
+    "longitude": 116.6,
+    "time": "2026-07-03 02:36:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "北京",
+    "description": "",
+    "latitude": 39.9042,
+    "longitude": 116.4074,
+    "time": "2026-07-03 02:46:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  },
+  {
+    "filename": "张一元",
+    "description": "",
+    "latitude": 39.8949,
+    "longitude": 116.3884,
+    "time": "2026-07-03 02:56:15",
+    "imageUrl": null,
+    "videoUrl": null,
+    "sourceUrl": null
+  }
+];
+        var routePoints = [];
+
+        points.forEach(function(point) {
+            if (point.latitude !== null && point.longitude !== null) {
+                routePoints.push([point.latitude, point.longitude]);
+
+                var content = '<div class="info-window-content">';
+                if (point.clusterSize) {
+                    content += '<div class="cluster-badge">' + point.clusterSize + ' 个点位</div>';
+                    point.items.forEach(function(item) {
+                        content += '<div style="margin-top: 10px;">';
+                        content += '<h4>' + (item.filename || '未知') + '</h4>';
+                        if (item.imageUrl) {
+                            content += '<img src="' + item.imageUrl + '" />';
+                        } else if (item.videoUrl) {
+                            content += '<video controls src="' + item.videoUrl + '"></video>';
+                        }
+                        content += '<p>' + (item.time || '') + '</p>';
+                        if (item.sourceUrl) {
+                            content += '<a href="' + item.sourceUrl + '" target="_blank">打开源文件</a>';
+                        }
+                        content += '</div>';
+                    });
+                } else {
+                    content += '<h4>' + (point.filename || '未知') + '</h4>';
+                    if (point.imageUrl) {
+                        content += '<img src="' + point.imageUrl + '" />';
+                    } else if (point.videoUrl) {
+                        content += '<video controls src="' + point.videoUrl + '"></video>';
+                    }
+                    content += '<p>' + (point.description || '') + '</p>';
+                    content += '<p>' + (point.time || '') + '</p>';
+                    if (point.sourceUrl) {
+                        content += '<a href="' + point.sourceUrl + '" target="_blank">打开源文件</a>';
+                    }
+                }
+                content += '</div>';
+
+                var marker = L.marker([point.latitude, point.longitude]);
+                marker.bindPopup(content);
+                marker.addTo(map);
+            }
+        });
+
+        // Base polyline
+        if (routePoints.length > 1) {
+            var baseLine = L.polyline(routePoints, {
+                color: '#3366FF',
+                weight: 3,
+                opacity: 0.3
+            }).addTo(map);
+        }
+
+        // Directional animation
+        var isPlaying = false;
+        var animIdx = 0;
+        var subIdx = 0;
+        var speedIdx = 0;
+        var speeds = [1, 2, 4, 8];
+        var animTimer = null;
+        var animLine = null;
+        var animMarker = null;
+        var allMarkers = [];
+        var startMarkerIdx = 0; // user-clicked marker index, defaults to 0
+
+        var playBtn = document.getElementById('playBtn');
+        var progressBar = document.getElementById('progressBar');
+        var pointLabel = document.getElementById('pointLabel');
+        var speedBtn = document.getElementById('speedBtn');
+        var trailControls = document.getElementById('trailControls');
+
+        // Collect all markers for popup access
+        map.eachLayer(function(layer) {
+            if (layer instanceof L.Marker && !(layer instanceof L.Marker && layer.options.zIndexOffset === 1000)) {
+                allMarkers.push(layer);
+            }
+        });
+
+        // Click on any marker to set start point
+        if (routePoints.length > 1) {
+            map.eachLayer(function(layer) {
+                if (layer instanceof L.Marker && layer.options.zIndexOffset !== 1000) {
+                    layer.on('click', function() {
+                        for (var i = 0; i < allMarkers.length; i++) {
+                            if (allMarkers[i] === layer) {
+                                startMarkerIdx = i;
+                                break;
+                            }
+                        }
+                        // If currently playing, restart from clicked point
+                        if (isPlaying) {
+                            stopAnim();
+                            startAnim();
+                        }
+                    });
+                }
+            });
+        }
+
+        if (routePoints.length > 1) {
+            trailControls.style.display = 'flex';
+
+            speedBtn.addEventListener('click', function() {
+                speedIdx = (speedIdx + 1) % speeds.length;
+                speedBtn.textContent = speeds[speedIdx] + 'x';
+                // Don't restart, just continue from current position
+            });
+
+            function startAnim() {
+                isPlaying = true;
+                playBtn.innerHTML = '&#10074;&#10074;';
+                if (animLine) map.removeLayer(animLine);
+                if (animMarker) map.removeLayer(animMarker);
+                map.closePopup();
+
+                animLine = L.polyline([], { color: '#3366FF', weight: 4, opacity: 0.9 }).addTo(map);
+
+                var arrowIcon = L.divIcon({
+                    html: '<div style="width:16px;height:16px;background:#ff4444;border-radius:50%;border:3px solid #fff;box-shadow:0 0 12px rgba(255,68,68,0.6);"></div>',
+                    iconSize: [16, 16],
+                    iconAnchor: [8, 8],
+                    className: ''
+                });
+                animMarker = L.marker(routePoints[startMarkerIdx], { icon: arrowIcon, zIndexOffset: 1000 }).addTo(map);
+
+                animIdx = startMarkerIdx;
+                subIdx = 0;
+
+                // Show first point popup and pause 1s before moving
+                showPointPopup(animIdx);
+                animTimer = setTimeout(function() {
+                    map.closePopup();
+                    if (isPlaying) tick();
+                }, 1000);
+            }
+
+            function stopAnim() {
+                isPlaying = false;
+                playBtn.innerHTML = '&#9654;';
+                if (animTimer) clearTimeout(animTimer);
+                animTimer = null;
+                map.closePopup();
+            }
+
+            function showPointPopup(idx) {
+                if (idx >= 0 && idx < allMarkers.length) {
+                    allMarkers[idx].openPopup();
+                }
+            }
+
+            function tick() {
+                if (!isPlaying) return;
+                if (animIdx >= routePoints.length - 1) {
+                    animIdx = 0;
+                    subIdx = 0;
+                    startMarkerIdx = 0;
+                    animLine.setLatLngs([]);
+                    map.closePopup();
+                }
+                var from = routePoints[animIdx];
+                var to = routePoints[animIdx + 1];
+                subIdx++;
+                var steps = Math.max(10, Math.floor(60 / speeds[speedIdx]));
+                var prog = Math.min(subIdx / steps, 1);
+                var lat = from[0] + (to[0] - from[0]) * prog;
+                var lng = from[1] + (to[1] - from[1]) * prog;
+
+                var currentPath = routePoints.slice(0, animIdx + 1);
+                currentPath.push([lat, lng]);
+                animLine.setLatLngs(currentPath);
+                animMarker.setLatLng([lat, lng]);
+
+                var totalProg = ((animIdx + prog) / (routePoints.length - 1)) * 100;
+                progressBar.style.width = totalProg + '%';
+                pointLabel.textContent = (animIdx + 1) + '/' + (routePoints.length - 1);
+
+                if (prog >= 1) {
+                    // Arrived at waypoint — show popup and pause 1 second
+                    showPointPopup(animIdx + 1);
+                    animTimer = setTimeout(function() {
+                        map.closePopup();
+                        animIdx++;
+                        subIdx = 0;
+                        if (isPlaying) tick();
+                    }, 1000);
+                    return;
+                }
+                animTimer = setTimeout(tick, 50 / speeds[speedIdx]);
+            }
+
+            playBtn.addEventListener('click', function() {
+                isPlaying ? stopAnim() : startAnim();
+            });
+        }
+
+        if (routePoints.length > 0) {
+            var bounds = L.latLngBounds(routePoints);
+            map.fitBounds(bounds, { padding: [50, 50] });
+        }
+    </script>
+</body>
+</html>
